@@ -8,7 +8,27 @@ Ask a question offline, inspect the exact passage that supports the answer, then
 
 With Podman running, double-click `demo/mac/Start.command`. Keep the window open. Follow the [five-minute walkthrough](demo/mac/DEMO.txt). Stop with `demo/mac/Stop.command`. The optional Zephyr example uses uploaded files on the presenter’s Mac only.
 
-## Reproduce on a separate x86-64 machine
+## Private registry route (v1.0.0, x86-64)
+
+Use a separate machine with Podman running, Python 3.10+, curl, and GitHub package read access. Before disconnecting, run `podman login ghcr.io` with your GitHub username and a classic personal access token with `read:packages` at the password prompt. Never put it in a command or send it to the presenter.
+
+```bash
+set -e
+image=ghcr.io/dfritz603-afk/sovereign-ai-in-a-box:v1.0.0
+podman pull "$image"
+test "$(podman image inspect "$image" --format '{{.Id}}')" = a270ca20c865a952e33c580eb44fd9dbecd23535145d1da887fd59f4e5624eea
+```
+
+Disconnect now. With no other demo running, from the checkout root:
+
+```bash
+podman run -d --name judge-demo --network none --pull=never --memory=5g --memory-swap=5g --cpus=2 a270ca20c865a952e33c580eb44fd9dbecd23535145d1da887fd59f4e5624eea
+python3 demo/bridge.py --name judge-demo
+```
+
+Open http://127.0.0.1:18082 after startup. Use `judge-demo` instead of `forge-phase12b` for inspection and shutdown below. The Mac launcher is only for the presenter’s original build. Model notices are in `/app/licenses`. Do not redistribute the private runtime.
+
+## Alternative: reproduce from the original offline archive on a separate x86-64 machine
 
 This is the judge kit, not the image build source. **Obtain `forge.oci` separately from the presenter** and put it in the checkout root. It includes model weights; use only with appropriate model permissions. Prepare Podman (8 GiB VM recommended), Python 3.10+ and curl before going offline. Use a fresh Podman environment with no conflicting names. From the repository root:
 
