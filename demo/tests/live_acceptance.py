@@ -39,7 +39,7 @@ def check(data, case, page=None):
     if not all(any(f in c['quote'] for c in cites) for f in facts):
         raise ValueError(f'Unsupported facts: {cites}')
     if page:
-        page.get_by_role('button', name=filename).first.click()
+        page.locator('#links').get_by_role('button', name=filename).first.click()
         expect(page.locator('mark')).to_be_visible()
         expect(page.locator('mark')).to_have_text(cites[0]['quote'])
 

@@ -15,7 +15,7 @@ class Bridge(BaseHTTPRequestHandler):
         self.relay(None)
 
     def do_POST(self):
-        if self.path not in ('/documents', '/v1/chat/completions'):
+        if self.path not in ('/documents', '/v1/chat/completions', '/verify', '/preview', '/remove'):
             return self.send_error(404)
         if self.headers.get_content_type() != 'application/json':
             return self.send_error(415)
