@@ -4,6 +4,25 @@ CIQ hackathon · Rocky Linux 9 · Built with Llama 3.2 and BGE Small
 
 Ask a question offline, inspect the exact passage that supports the answer, then ask something the documents cannot answer. The model selects evidence; the service returns verbatim quotes. This is a preloaded Linux container, not a bootable VM.
 
+## Distribution build v1.2.0 (Linux x86-64)
+
+This separate package uses the same application, UI, models and dependencies as v1.1.0. Only notices, documentation, inventory and the version label changed. [Python and RPM inventory](release/1.2.0/inventory.txt) · [Forge runtime license](release/1.2.0/Forge-Runtime-LICENSE) · [Tokenizers license](release/1.2.0/Tokenizers-LICENSE). These licenses apply to the named components, not to the entire image. See `/app/licenses` for the model terms.
+
+Use Podman, Python 3.10+ and curl. Start Podman and run the following from this repository. Public packages need no login; while the package is private, access must be granted separately. Download before disconnecting.
+
+```bash
+set -e
+image=ghcr.io/dfritz603-afk/sovereign-ai-in-a-box-public:v1.2.0
+podman pull "$image"
+id=ff54a8daaee6bbf8a4e3742f5d36d836ade10690b55b6d25f4c9f6e8860e00ab
+test "$(podman image inspect "$image" --format '{{.Id}}')" = "$id"
+# Disconnect now. Use a free port 18082 and no other running demo.
+podman run -d --name judge-demo --network none --pull=never --memory=5g --memory-swap=5g --cpus=2 "$id"
+python3 demo/bridge.py --name judge-demo
+```
+
+Open http://127.0.0.1:18082 after startup. Run verification and inspect the highlighted source. Use fictional files only. End the bridge with Ctrl-C, then `podman stop judge-demo`. Uploaded documents remain in that stopped container. To resume use `podman start judge-demo` and restart the bridge. The following sections are alternative setups, not additional steps.
+
 ## Judge on the prepared Mac
 
 With Podman running, double-click `demo/mac/Start.command`. Keep the window open. Follow the [five-minute walkthrough](demo/mac/DEMO.txt). Stop with `demo/mac/Stop.command`. The optional Zephyr example uses uploaded files on the presenter’s Mac only.

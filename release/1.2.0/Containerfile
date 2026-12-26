@@ -1,0 +1,5 @@
+FROM ghcr.io/dfritz603-afk/sovereign-ai-in-a-box@sha256:49e90c8f9891aee296c74dcdde7c4c1a867eaae4debe8cc278a93905fc303e1c
+LABEL org.opencontainers.image.version="1.2.0"
+COPY Forge-Runtime-LICENSE Tokenizers-LICENSE /app/licenses/
+COPY inventory.txt /app/licenses/inventory.txt
+COPY models.md /app/models/README.md
