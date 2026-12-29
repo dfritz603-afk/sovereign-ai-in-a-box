@@ -1,0 +1,4 @@
+*.webm
+*.png
+take.json
+__pycache__/

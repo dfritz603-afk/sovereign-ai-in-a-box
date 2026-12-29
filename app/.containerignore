@@ -1,0 +1,5 @@
+**
+!sovereign/
+!sovereign/*.py
+!sovereign/index.html
+sovereign/__pycache__/

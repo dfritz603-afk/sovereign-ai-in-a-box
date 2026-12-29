@@ -2,13 +2,23 @@
 
 CIQ hackathon · Rocky Linux 9 · Built with Llama 3.2 and BGE Small
 
-Ask a question offline, inspect the exact passage that supports the answer, then ask something the documents cannot answer. The model selects evidence; the service returns verbatim quotes. This is a preloaded Linux container, not a bootable VM.
+Ask a question offline, inspect the exact passage that supports the answer, then ask something the documents cannot answer. The model selects evidence; the service returns verbatim quotes.
+
+[Measured acceptance results](TEST-RESULTS.md) — read before presenting. The published image missed Basalt and an adjacent-sentence fact in the offline tests.
+
+## Pick a demo
+
+- [Rocky Linux VM](appliance/README.md) — boot a local QCOW2 working copy without a network adapter. The serial console calls the guest API; this is a GenericCloud-based candidate, not bootc. Disk integrity checked; boot and guest inference still require acceptance.
+- **Browser demo** — use the v1.2.0 container below for the visual walkthrough. Starting Podman is not an OS boot. The bridge stays on host loopback.
+- [Application source and rebuild](app/README.md) · [Record the browser walkthrough](recording/README.md) · [Licenses and provenance](LICENSING.md)
+
+`scout_runtime` is the bundled runtime from Dan Fritz’s separately developed Forge project. The application runs without a hosted Forge service. The private generator is not part of this repo. The MIT runtime notice does not cover the entire image.
 
 ## Distribution build v1.2.0 (Linux x86-64)
 
 This separate package uses the same application, UI, models and dependencies as v1.1.0. Only notices, documentation, inventory and the version label changed. [Python and RPM inventory](release/1.2.0/inventory.txt) · [Forge runtime license](release/1.2.0/Forge-Runtime-LICENSE) · [Tokenizers license](release/1.2.0/Tokenizers-LICENSE). These licenses apply to the named components, not to the entire image. See `/app/licenses` for the model terms.
 
-Use Podman, Python 3.10+ and curl. Start Podman and run the following from this repository. Public packages need no login; while the package is private, access must be granted separately. Download before disconnecting.
+Use Podman, Python 3.10+ and curl. Start Podman and run the following from this repository. The public v1.2.0 package needs no login. Download before disconnecting.
 
 ```bash
 set -e
@@ -21,7 +31,14 @@ podman run -d --name judge-demo --network none --pull=never --memory=5g --memory
 python3 demo/bridge.py --name judge-demo
 ```
 
-Open http://127.0.0.1:18082 after startup. Run verification and inspect the highlighted source. Use fictional files only. End the bridge with Ctrl-C, then `podman stop judge-demo`. Uploaded documents remain in that stopped container. To resume use `podman start judge-demo` and restart the bridge. The following sections are alternative setups, not additional steps.
+Open http://127.0.0.1:18082 after startup. Run verification and inspect the highlighted source. Use fictional files only. In another terminal:
+
+```sh
+podman inspect judge-demo --format '{{.HostConfig.NetworkMode}}'
+curl -fsS http://127.0.0.1:18082/v1/chat/completions -H 'Content-Type: application/json' -d '{"model":"local","messages":[{"role":"user","content":"What is the Project Granite recovery phrase and escalation window?"}]}'
+```
+
+Expect `none`, then Copper Falcon 731 and 47 minutes. Check the quotes against [Granite](demo/documents/GR-2026-042.md). Ask for its budget: expect no answer and no citations. End the bridge with Ctrl-C, then `podman stop judge-demo`. Uploaded documents remain in that stopped container. To resume use `podman start judge-demo` and restart the bridge. The following sections are alternative setups, not additional steps.
 
 ## Judge on the prepared Mac
 
@@ -47,11 +64,11 @@ podman run -d --name judge-demo --network none --pull=never --memory=5g --memory
 python3 demo/bridge.py --name judge-demo
 ```
 
-Open http://127.0.0.1:18082 after startup. Use `judge-demo` instead of `forge-phase12b` for inspection and shutdown below. The Mac launcher is only for the presenter’s original build. Model notices are in `/app/licenses`. Do not redistribute the private runtime.
+Open http://127.0.0.1:18082 after startup. Use `judge-demo` instead of `forge-phase12b` for inspection and shutdown below. The Mac launcher is only for the presenter’s original build. Model notices are in `/app/licenses`. Private registry access is separate from the [license terms](LICENSING.md).
 
 ## Alternative: reproduce from the original offline archive on a separate x86-64 machine
 
-This is the judge kit, not the image build source. **Obtain `forge.oci` separately from the presenter** and put it in the checkout root. It includes model weights; use only with appropriate model permissions. Prepare Podman (8 GiB VM recommended), Python 3.10+ and curl before going offline. Use a fresh Podman environment with no conflicting names. From the repository root:
+This legacy path predates the application source export. **Obtain `forge.oci` separately from the presenter** and put it in the checkout root. It includes model weights; use only with appropriate model permissions. Prepare Podman (8 GiB VM recommended), Python 3.10+ and curl before going offline. Use a fresh Podman environment with no conflicting names. From the repository root:
 
 ```bash
 python3 -c 'import hashlib,sys; h=hashlib.sha256(); f=open("forge.oci","rb"); [h.update(b) for b in iter(lambda:f.read(1048576),b"")]; sys.exit(h.hexdigest()!="3438a4b54cd7e3e6415a50424181f073efa27c959f681507d8ac1005e79aa55f")' || exit 1

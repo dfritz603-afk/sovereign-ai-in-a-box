@@ -1,0 +1,307 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>CIQ / Document intelligence</title>
+<style>
+:root{--ciq:#072253;--ink:#13161B;--quiet:#54667b;--line:#243f601c;--glass:#ffffffad}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;color:var(--ink);background:linear-gradient(118deg,#d8e6f6,#f6f9fc 48%,#eef4fa) fixed;font:15px/1.55 -apple-system,BlinkMacSystemFont,system-ui,sans-serif;overflow-wrap:anywhere;display:grid;grid-template-columns:clamp(285px,25vw,354px) 1fr;min-height:100vh}
+#rail,main,form{background:var(--glass);backdrop-filter:blur(26px);border:1px solid white}
+#rail{padding:32px 24px;background:#ffffff57;display:flex;flex-direction:column;gap:36px}
+header,h2,button{display:flex;align-items:center;gap:9px}
+header{font-weight:550;letter-spacing:-.025em;font-size:17px}.ciq-logo{color:var(--ciq);font-size:23px;font-weight:750;padding-right:14px;border-right:1px solid var(--line);margin-right:5px}.ciq-logo svg{display:block;width:64px;height:auto}
+article{width:min(860px,89%);margin:clamp(54px,10vh,120px) auto}
+h1{font-size:clamp(32px,4vw,54px);letter-spacing:-.055em;line-height:1.1;font-weight:640;margin:0 0 34px}h1 span,.icon{color:var(--ciq)}.icon{width:19px;height:19px;flex:none}
+h2{font-size:16px;letter-spacing:-.025em;margin:0 0 16px;font-weight:630}h2 span,#refresh{margin-left:auto;font:500 12px system-ui;letter-spacing:0;color:var(--quiet)}
+button,summary{cursor:pointer;color:var(--ciq);font:550 14px/1.4 system-ui}button{background:none;border:0;border-radius:11px;padding:9px 12px;justify-content:center}button:hover,#drop.over,#drop:hover{background:#fff}button:disabled{opacity:.55;cursor:wait}:focus-visible{outline:2px solid var(--ciq);outline-offset:3px}
+#drop{flex-direction:column;background:#ffffff65;gap:4px;width:100%;padding:19px 8px;border:1px dashed #809ab9;border-radius:16px}small,#notice,#health,#probe,li span,dt{color:var(--quiet);font-size:12px;font-weight:450}#notice:not(:empty){margin-top:10px}ul{padding:0;list-style:none;max-height:34vh;overflow:auto}li{display:flex;justify-content:space-between;gap:8px;font-size:13px;border-bottom:1px solid var(--line);padding:11px 0}li span{flex:none}
+#rail section:last-child{margin-top:auto;border-top:1px solid var(--line);padding-top:20px}#refresh{color:var(--ciq);background:var(--glass)}dl{display:grid;grid-template-columns:auto 1fr;gap:10px;font-size:12px}dt{max-width:108px}dd{margin:0;text-align:right;font-weight:550}#probe{border-top:1px solid var(--line);padding-top:12px}
+label{display:block;font-size:14px;font-weight:600;margin:0 0 10px 4px}form{border-radius:24px;background:#fffe;box-shadow:0 16px 40px #26476c0e,0 2px 7px #26476c0c,0 0 0 1px var(--line);padding:17px;display:grid;gap:8px}form:focus-within{border-color:var(--ciq)}textarea{font:400 19px/1.5 system-ui;color:inherit;resize:vertical;padding:4px 7px;min-height:76px;border:none;background:none;outline:none!important}form button{justify-self:end;background:var(--ciq);color:white;padding:12px 23px;border-radius:30px}form button:hover{background:var(--ink)}#sample{text-align:left;font-size:13px;font-weight:450;margin:12px 0 28px;color:var(--quiet)}#sample:before{content:'↗';color:var(--ciq);font-size:18px}
+main{border-radius:22px;padding:0 clamp(18px,3vw,34px);box-shadow:0 5px 22px #26476c08}main section{padding:26px 0}main section+section{border-top:1px solid var(--line)}p,pre{white-space:pre-wrap;margin:0}#answer:not(.empty){font-size:17px;line-height:1.7}.empty,#passage,summary{color:var(--quiet)}#links{display:flex;flex-wrap:wrap;gap:8px}#links button{background:#e5effc;font-size:13px}#links [aria-pressed=true]{background:var(--ciq);color:white}#links:not(:empty)+p{margin-top:17px;padding-left:16px;border-left:2px solid var(--ciq);line-height:1.8}mark{background:#ffea9e;color:var(--ink);padding:2px 0}details{padding:22px 5px}pre{font-size:12px;padding-top:12px}
+@media(max-width:820px){body{display:flex;flex-direction:column;padding:20px 16px}#rail{display:flex;width:100%}header{margin:0 0 28px}article{width:100%;margin:0}#rail section{order:1;padding:20px 4px}h1{margin-bottom:22px}#sample{margin-bottom:14px}textarea{font-size:16px}button{min-height:44px}}
+:root{--ciq:#13161b;--quiet:#505762;--line:#13161b20}
+body{background:#f7f7f7;grid-template-columns:310px 1fr;padding:10px;letter-spacing:-.012em}
+#rail{background:linear-gradient(155deg,#13161b 30%,#244448 82%,#13161b);border-radius:26px;color:#f7f7f7;--quiet:#cecfd2;--ciq:#f7f7f7;--line:#ffffff25;--glass:#ffffff15;padding:24px 20px;gap:28px;box-shadow:inset 0 1px 1px #ffffff35,0 4px 14px #13161b20}
+.ciq-logo svg{width:54px}.ciq-logo path{fill:#f7f7f7}#rail h2{font-size:14px}#rail li{align-items:center}#rail li:before{content:'';flex:none;width:10px;height:14px;border:1px solid #cecfd2;border-radius:2px}li span{margin-left:auto}
+#drop{background:#ffffff10;border:1px solid #ffffff30;box-shadow:inset 0 1px #ffffff20;backdrop-filter:blur(24px)}#drop:hover,#drop.over,#refresh:hover{background:#ffffff24}#rail .icon{color:#dfaca5}
+article{width:min(760px,90%);margin:clamp(40px,9vh,100px) auto}article:not(.asked){align-self:center;margin-block:48px}article:not(.asked) main{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(100%)}
+h1{font-size:clamp(32px,4vw,52px);font-weight:550;letter-spacing:-.055em;margin-bottom:26px}article label{position:absolute;clip-path:inset(100%)}
+.product{display:flex;align-items:center;gap:10px;margin-bottom:16px;font-weight:550;color:#244448}.product svg{width:32px;height:32px}
+form{border-radius:30px;background:linear-gradient(120deg,#ffffffed,#ffffff95),linear-gradient(135deg,#dce7f0,#fff 52%,#dfaca54f);box-shadow:0 16px 36px #13161b0c,0 2px 5px #13161b08,0 0 0 1px #13161b12,inset 0 2px 3px white}form button:hover{background:#244448}#sample{margin-bottom:16px}summary{font-size:13px;color:var(--quiet)}mark{background:#dfaca570;color:#13161b}
+@media(max-width:820px){body{display:flex;flex-direction:column}article,article:not(.asked){order:-1;margin:24px auto;width:95%}#rail{width:100%}form{padding:12px}textarea{font-size:16px}}
+body.presenting{grid-template-columns:1fr}.presenting #rail,.presenting details,.presenting #reset{display:none}
+.presenting article{max-width:960px;width:92%}.presenting #answer{font-size:1.35rem}
+.tools{display:flex;gap:6px;flex-wrap:wrap;justify-content:end;margin-bottom:16px}
+.tools button,#viewer button,#verify{background:#244448;color:white;border-radius:20px;padding:8px 13px;font-size:13px}
+#inventory button{background:none;color:inherit;min-width:0;overflow-wrap:anywhere;text-align:left;padding:4px;font-size:13px}#inventory button:hover{text-decoration:underline}#inventory .remove{color:#ffc1bc;flex:none}
+#checks,#report{font-size:13px;color:inherit;white-space:pre-wrap}#viewer{width:min(850px,94vw);border:none;border-radius:22px;background:#f7f7f7;color:#13161b;padding:22px}#viewer::backdrop{background:#13161b80;backdrop-filter:blur(6px)}#original{white-space:pre-wrap;overflow-wrap:anywhere}#original iframe{width:100%;height:60vh;border:none}
+</style>
+<div id="rail">
+<header><strong class="ciq-logo"><svg role="img" aria-label="CIQ" width="68" height="28" viewBox="0 0 68 28" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M67.3017 27.5376L63.1308 22.8611C65.1839 20.4717 66.4107 17.3668 66.4107 13.9936C66.4107 6.39112 60.1609 0.206898 52.4777 0.206898C44.7946 0.206898 38.5448 6.39112 38.5448 13.9936C38.5448 21.5961 44.7946 27.7803 52.4777 27.7803C55.112 27.7803 57.5783 27.052 59.6831 25.7871L61.2326 27.5376L67.3017 27.5376ZM55.2023 14.0447H49.1333L56.6227 22.3755C55.3702 22.9888 53.9627 23.321 52.4777 23.321C47.2868 23.321 43.0514 19.1301 43.0514 13.9936C43.0514 8.85713 47.2868 4.66618 52.4777 4.66618C57.6687 4.66618 61.9041 8.85713 61.9041 13.9936C61.9041 16.038 61.2326 17.929 60.0963 19.4751L55.2023 14.0447Z" fill="#13161B"></path><path d="M13.9329 4.66618C17.0578 4.66618 19.9891 6.19945 21.7452 8.76769L22.2101 9.45767L26.1097 7.22164L25.5932 6.44222C23.0107 2.54515 18.659 0.206898 13.9329 0.206898C6.26272 0.206898 0 6.39111 0 14.0064C0 21.6217 6.24981 27.7931 13.9329 27.7931C18.6461 27.7931 22.9977 25.4676 25.5932 21.5578L26.1097 20.7784L22.2101 18.5423L21.7452 19.2323C19.9761 21.8005 17.0708 23.3338 13.9329 23.3338C8.74198 23.3338 4.50658 19.1429 4.50658 14.0064C4.50658 8.86991 8.74198 4.66618 13.9329 4.66618Z" fill="#13161B"></path><path d="M34.5676 0.603016H30.0481V27.4993H34.5676V0.603016Z" fill="#13161B"></path></svg></strong> Sovereign</header>
+<section><h2><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h7l2 2h9v12H3z"/></svg>Document library <span id="count"></span></h2>
+<input hidden id="file" type="file" accept=".pdf,.md,.txt" aria-label="Choose document">
+<button id="drop"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V3m-5 5 5-5 5 5M4 15v5h16v-5"/></svg>Drop a document or browse<small>PDF · MD · TXT / 5 MiB max</small></button>
+<div id="notice" aria-live="polite"></div><ul id="inventory" aria-label="Documents"></ul></section>
+<section><h2><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12h5l3-8 4 16 3-8h5"/></svg>Verification <button id="refresh">Refresh ↻</button></h2>
+<button id="verify">Run verification</button><div id="checks" aria-live="polite"></div><a id="report" hidden download="verification.json">Download JSON</a>
+<div id="probe" aria-live="polite"></div><dl id="facts"></dl><div id="health" aria-live="polite"></div></section>
+</div>
+<dialog id="viewer" aria-labelledby="filename"><button id="closePreview">Close preview</button><h2 id="filename"></h2><div id="original"></div></dialog>
+<article>
+<div class="tools"><button id="reset" title="Clear this view without deleting files">Reset session</button><button id="present" aria-pressed="false">Presentation mode</button></div>
+<div class="product"><svg viewBox="0 0 32 32" aria-hidden="true"><rect x="3" y="7" width="19" height="22" rx="5" fill="#dfaca5"/><rect x="9" y="3" width="20" height="24" rx="5" fill="#244448"/><path d="M14 10h10m-10 5h10m-10 5h6" stroke="white" stroke-width="1.6" stroke-linecap="round"/></svg>CIQ Sovereign AI</div>
+<h1>Ask your documents</h1>
+<label for="query">Question</label>
+<form><textarea id="query" required placeholder="Ask about your documents…"></textarea><button>Ask ↗</button></form>
+<button id="sample">What is the Project Granite recovery phrase and escalation window?</button>
+<main><section><h2><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h16v13H9l-5 4zM8 9h8m-8 4h5"/></svg>Answer <span id="time"></span></h2><p id="answer" role="status" class="empty">Submit a question to see the model’s answer.</p></section>
+<section><h2><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h12v18l-6-4-6 4z"/></svg>Sources</h2><div id="links"></div><button hidden id="sourcePreview">Preview original</button><p id="passage" aria-live="polite">Select a citation to read the highlighted passage.</p></section></main>
+<details><summary>API inspector</summary><pre>POST /v1/chat/completions</pre><pre id="request">No request sent.</pre><pre id="response"></pre></details></article>
+<script>
+document.querySelector('form').addEventListener('submit',()=>document.querySelector('article').classList.add('asked'));
+const $ = selector => document.querySelector(selector);
+const form = $('form'), query = $('#query'), sample = $('#sample');
+const answer = $('#answer'), links = $('#links'), passage = $('#passage');
+sample.onclick = () => { query.value = sample.textContent; form.requestSubmit(); };
+function cite({file,page,quote,context}, index) {
+  const button = document.createElement('button');
+  button.textContent = `[${index+1}] ${file} · p. ${page}`;
+  button.setAttribute('aria-pressed','false');
+  button.onclick = () => {
+    for (const item of links.children) item.setAttribute('aria-pressed',String(item === button));
+    $('#sourcePreview').hidden = false;
+    $('#sourcePreview').onclick = () => preview(file,page);
+    const start = quote ? context?.indexOf(quote) ?? -1 : -1;
+    if (start < 0) {
+      passage.textContent = `Exact match unavailable. Returned quote: ${quote || '—'}\n${context || ''}`;
+      return;
+    }
+    const mark = document.createElement('mark');
+    mark.textContent = quote;
+    passage.replaceChildren(context.slice(0,start),mark,context.slice(start+quote.length));
+    mark.scrollIntoView({block:'nearest'});
+  };
+  links.append(button);
+}
+form.onsubmit = async event => {
+  event.preventDefault();
+  const content = query.value.trim();
+  if (!content || sample.disabled) return;
+  const body = JSON.stringify({model:'local',messages:[{role:'user',content}],stream:false},null,2);
+  sample.disabled = $('form button').disabled = query.readOnly = true;
+  $('#request').textContent = body;
+  $('#response').textContent = $('#time').textContent = passage.textContent = '';
+  $('#sourcePreview').hidden = true;
+  links.replaceChildren();
+  answer.className = 'empty';
+  answer.textContent = 'Waiting for a response…';
+  try {
+    const result = await fetch('/v1/chat/completions',{method:'POST',mode:'same-origin',headers:{'Content-Type':'application/json'},body});
+    const raw = await result.text();
+    const status = `HTTP ${result.status}`;
+    $('#response').textContent = status+'\n'+raw;
+    if (!result.ok) throw Error(status);
+    const data = JSON.parse(raw);
+    $('#response').textContent = status+'\n'+JSON.stringify(data,null,2);
+    const text = data.choices?.[0]?.message?.content;
+    if (typeof text !== 'string' || !text.trim()) throw Error('Missing answer');
+    answer.textContent = text;
+    answer.className = '';
+    if (Number.isFinite(data.latency_ms)) $('#time').textContent = data.latency_ms+' ms';
+    passage.textContent = data.citations?.length ? 'Select a citation to inspect the passage.' : 'No citations returned.';
+    data.citations?.forEach(cite);
+  } catch(error) {
+    answer.textContent = 'Request failed: '+error.message;
+    if (!$('#response').textContent) $('#response').textContent = error.message;
+  } finally {
+    sample.disabled = $('form button').disabled = query.readOnly = false;
+  }
+};
+
+const drop = $('#drop'), input = $('#file'), notice = $('#notice');
+function size(bytes) {
+  if (bytes == null) return 'Unknown';
+  const unit = bytes >= 2**30 ? 3 : bytes >= 2**20 ? 2 : bytes >= 1024 ? 1 : 0;
+  return `${+(bytes / 1024**unit).toFixed(2)} ${['B','KiB','MiB','GiB'][unit]}`;
+}
+let generation = 0;
+async function checkHealth(current) {
+  const probe = $('#probe');
+  probe.textContent = 'Checking /health…';
+  try {
+    const response = await fetch('/health',{cache:'no-store',signal:AbortSignal.timeout(8000)});
+    if (!response.ok) throw Error(`HTTP ${response.status}`);
+    const info = await response.json();
+    if (current === generation) probe.textContent = `/health · ${info.status ?? 'Unknown'} · ${new Date().toLocaleTimeString()}`;
+  } catch(error) {
+    if (current === generation) probe.textContent = '/health unavailable' + (error.message.startsWith('HTTP ') ? ': '+error.message : '');
+  }
+}
+async function refresh() {
+  const current = ++generation;
+  checkHealth(current);
+  $('#health').textContent = 'Reading status…';
+  let data = {};
+  try {
+    const response = await fetch('/status',{cache:'no-store'});
+    if (!response.ok) throw Error();
+    data = await response.json() || {};
+    if (current !== generation) return;
+    $('#health').textContent = '/status · '+new Date().toLocaleTimeString();
+  } catch {
+    if (current !== generation) return;
+    $('#health').textContent = 'Status unavailable. Try Refresh.';
+  }
+  const facts = $('#facts'), list = $('#inventory');
+  facts.replaceChildren();
+  for (const [label,value] of Object.entries({
+    Model:data.model, OS:data.os, Interfaces:data.network_interfaces?.join(', ') ?? 'Unknown',
+    'Host/VM RAM (used / total)':`${size(data.host_memory_used_bytes)} / ${size(data.host_memory_total_bytes)}`,
+    'Cgroup usage':size(data.memory_used_bytes),
+    'Cgroup limit':data.memory_unlimited === true ? 'No local limit' : size(data.memory_limit_bytes),
+    Semantic:data.semantic_ready == null ? 'Unknown' : data.semantic_ready ? 'Ready' : 'Not ready'
+  })) {
+    const term = document.createElement('dt'), detail = document.createElement('dd');
+    term.textContent = label;
+    detail.textContent = value ?? 'Unknown';
+    facts.append(term,detail);
+  }
+  list.replaceChildren();
+  $('#count').textContent = data.documents == null ? 'Unknown' : `${data.documents.length} files`;
+  for (const doc of data.documents ?? []) {
+    const row = document.createElement('li'), bytes = document.createElement('span');
+    bytes.textContent = size(doc.bytes);
+    const open = document.createElement('button');
+    open.textContent = doc.name ?? 'Unknown';
+    open.onclick = () => preview(doc.name);
+    row.append(open,bytes);
+    if (data.removable?.includes(doc.name) || doc.removable === true || (doc.removable == null && doc.uploaded === true)) {
+      const remove = document.createElement('button');
+      remove.className = 'remove';
+      remove.textContent = 'Remove';
+      remove.setAttribute('aria-label','Remove '+doc.name);
+      remove.onclick = async () => {
+        if (!confirm(`Delete uploaded file “${doc.name}” from the library?`)) return;
+        remove.disabled = true;
+        notice.textContent = 'Removing…';
+        try {
+          await post('/remove',{name:doc.name});
+          notice.textContent = `Removed ${doc.name}.`;
+          refresh();
+        } catch (error) {
+          notice.textContent = 'Removal not confirmed: '+error.message;
+          remove.disabled = false;
+        }
+      };
+      row.append(remove);
+    }
+    list.append(row);
+  }
+}
+$('#refresh').onclick = refresh;
+refresh();
+async function upload(files) {
+  if (drop.disabled || !files.length) return;
+  const file = files[0];
+  if (files.length !== 1 || !/\.(pdf|md|txt)$/i.test(file.name) || file.size > 5*1024**2) {
+    notice.textContent = 'Choose one PDF, MD or TXT file up to 5 MiB.';
+    return;
+  }
+  drop.disabled = true;
+  notice.textContent = `Uploading ${file.name}…`;
+  try {
+    const url = await new Promise((resolve,reject) => {
+      const reader = new FileReader();
+      reader.onload = () => resolve(reader.result);
+      reader.onerror = reject;
+      reader.readAsDataURL(file);
+    });
+    const response = await fetch('/documents', {method:'POST',mode:'same-origin',
+      headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({name:file.name,data_base64:url.split(',')[1]})});
+    if (!response.ok) {
+      const body = await response.json().catch(() => null);
+      const message = body?.error?.message;
+      const reason = typeof message === 'string' && message.trim()
+        ? message.trim().slice(0, 300) : `HTTP ${response.status}`;
+      const hint = response.status === 409 ? 'Rename the file or use the existing document.'
+        : response.status === 400 && /\.pdf$/i.test(file.name) ? 'Choose a valid PDF with selectable text.'
+        : 'Check the file and try again.';
+      notice.textContent = `Upload failed: ${reason} — ${hint}`;
+      return;
+    }
+    notice.textContent = `Uploaded ${file.name}.`;
+    refresh();
+  } catch (error) {
+    notice.textContent = `Upload failed: ${error.message || 'Cannot read file'}. Try again.`;
+  } finally { drop.disabled = false; }
+}
+drop.onclick = () => input.click();
+input.onchange = () => { upload(input.files); input.value = ''; };
+drop.ondragover = event => { event.preventDefault(); drop.classList.add('over'); };
+drop.ondragleave = () => drop.classList.remove('over');
+drop.ondrop = event => {
+  event.preventDefault();
+  drop.classList.remove('over');
+  upload(event.dataTransfer.files);
+};
+async function post(path,payload) {
+  const response = await fetch(path,{method:'POST',mode:'same-origin',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)});
+  if (!response.ok) throw Error(`HTTP ${response.status}`);
+  return response.status === 204 ? null : response.json();
+}
+const present = $('#present');
+present.onclick = () => {
+  const active = document.body.classList.toggle('presenting');
+  present.textContent = active ? 'Exit presentation' : 'Presentation mode';
+  present.setAttribute('aria-pressed',String(active));
+};
+$('#reset').onclick = () => { form.reset(); location.reload(); };
+const viewer = $('#viewer'), original = $('#original');
+let previewId = 0, pdfUrl;
+$('#closePreview').onclick = () => viewer.close();
+viewer.onclose = () => {
+  previewId++;
+  original.replaceChildren();
+  if (pdfUrl) URL.revokeObjectURL(pdfUrl);
+};
+document.addEventListener('keydown',event => {
+  if (event.key === 'Escape' && !viewer.open && document.body.classList.contains('presenting')) present.click();
+});
+async function preview(name,page) {
+  const id = ++previewId;
+  $('#filename').textContent = name;
+  original.textContent = 'Loading original…';
+  viewer.showModal();
+  try {
+    const data = await post('/preview',{name});
+    if (id !== previewId) return;
+    if (data.name !== name || typeof data.data_base64 !== 'string') throw Error('Invalid response');
+    const bytes = Uint8Array.from(atob(data.data_base64),c => c.charCodeAt(0));
+    if (!/\.pdf$/i.test(name)) {
+      original.textContent = new TextDecoder().decode(bytes) || 'Empty file';
+      return;
+    }
+    pdfUrl = URL.createObjectURL(new Blob([bytes],{type:'application/pdf'}));
+    const frame = document.createElement('iframe');
+    frame.title = name;
+    frame.src = pdfUrl+'#page='+(Number.isInteger(+page) && +page > 0 ? +page : 1);
+    original.replaceChildren(frame);
+  } catch (error) {
+    if (id === previewId) original.textContent = 'Preview unavailable: '+error.message;
+  }
+}
+const verify = $('#verify'), checks = $('#checks'), report = $('#report');
+verify.onclick = async () => {
+  verify.disabled = report.hidden = true;
+  if (report.href) URL.revokeObjectURL(report.href);
+  checks.textContent = 'Verifying…';
+  try {
+    const result = await post('/verify',{});
+    if (!result.timestamp || !Array.isArray(result.checks) || !result.checks.length) throw Error('No checks returned');
+    checks.textContent = [result.timestamp,...result.checks.map(({name,status,detail}) =>
+      `${name}: ${['pass','fail','unavailable'].includes(status) ? status : 'unavailable'} — ${detail ?? ''}`)].join('\n');
+    report.href = URL.createObjectURL(new Blob([JSON.stringify(result,null,2)],{type:'application/json'}));
+    report.hidden = false;
+  } catch (error) { checks.textContent = 'Verification unavailable: '+error.message; }
+  finally { verify.disabled = false; }
+};
+</script></html>

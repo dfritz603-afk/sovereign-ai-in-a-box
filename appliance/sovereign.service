@@ -1,0 +1,26 @@
+[Unit]
+Description=Sovereign AI in a Box v1.2.0 (offline)
+RequiresMountsFor=/opt/sovereign
+After=network.target
+
+[Service]
+RootDirectory=/opt/sovereign
+MountAPIVFS=yes
+WorkingDirectory=/app
+User=10001
+Group=10001
+Environment=HOME=/home/agent PATH=/opt/venv/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
+Environment=AGENT_STATE_DIR=/app/state PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1 PYTHONPATH=/app/fresh
+Environment=SCOUT_LLM_PROVIDER=llama_cpp SCOUT_LLM_MODEL_PATH=/app/models/llama-3.2-3b-instruct-q4_k_m.gguf
+Environment=SCOUT_AIRGAP_ONNX_PATH=/app/models/bge-small-en-v1.5.onnx SCOUT_BGE_DIR=/app/models
+Environment=HF_HUB_OFFLINE=1 TRANSFORMERS_OFFLINE=1 SCOUT_LLAMA_CPP_N_CTX=4096
+ExecStart=/opt/venv/bin/python3.12 -m test_agent._vendored.scout_runtime.sovereign.server --docs /app/documents
+NoNewPrivileges=yes
+PrivateDevices=yes
+IPAddressDeny=any
+IPAddressAllow=localhost
+Restart=on-failure
+RestartSec=10
+
+[Install]
+WantedBy=multi-user.target

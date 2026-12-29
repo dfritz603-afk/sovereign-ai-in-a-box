@@ -1,0 +1,148 @@
+{
+  "image_id": "ff54a8daaee6bbf8a4e3742f5d36d836ade10690b55b6d25f4c9f6e8860e00ab",
+  "started_utc": "2026-12-29T16:20:53.002366+00:00",
+  "scope": "Podman already running; client wall seconds including podman exec and curl",
+  "timings_s": {
+    "create_to_health": 2.761,
+    "Granite": 15.652,
+    "Basalt": 12.07,
+    "unsupported": 0.301,
+    "ingest": 0.198,
+    "new_document": 11.035,
+    "restart_to_health": 2.885,
+    "after_restart": 15.849
+  },
+  "responses": {
+    "Granite": {
+      "id": "chatcmpl-ae66f144ca9d43028f7a851839b0406d",
+      "object": "chat.completion",
+      "created": 1798561272,
+      "model": "llama-3.2-3b-instruct-q4_k_m.gguf",
+      "citations": [
+        {
+          "file": "GR-2026-042.md",
+          "page": 1,
+          "quote": "The Project Granite recovery phrase is Copper Falcon 731 and the escalation window is 47 minutes.",
+          "context": "# Project Granite | Recovery procedure\n\nFictional exercise document \u2022 GR-2026-042 \u2022 Revision 3\n\nThe Project Granite recovery phrase is Copper Falcon 731 and the escalation window is 47 minutes.\n\nRecord each exercise in the local incident ledger. The shift lead confirms closure.\n"
+        }
+      ],
+      "latency_ms": 15499,
+      "choices": [
+        {
+          "index": 0,
+          "finish_reason": "stop",
+          "message": {
+            "role": "assistant",
+            "content": "The Project Granite recovery phrase is Copper Falcon 731 and the escalation window is 47 minutes. [1]"
+          }
+        }
+      ]
+    },
+    "Basalt": {
+      "id": "chatcmpl-06665230111d4bc89242b06ab7988117",
+      "object": "chat.completion",
+      "created": 1798561284,
+      "model": "llama-3.2-3b-instruct-q4_k_m.gguf",
+      "citations": [],
+      "latency_ms": 11897,
+      "choices": [
+        {
+          "index": 0,
+          "finish_reason": "stop",
+          "message": {
+            "role": "assistant",
+            "content": "I couldn't find an answer in the documents."
+          }
+        }
+      ]
+    },
+    "unsupported": {
+      "id": "chatcmpl-c6dfd1e5031b4fe0a2f866da126d8ba1",
+      "object": "chat.completion",
+      "created": 1798561284,
+      "model": "llama-3.2-3b-instruct-q4_k_m.gguf",
+      "citations": [],
+      "latency_ms": 125,
+      "choices": [
+        {
+          "index": 0,
+          "finish_reason": "stop",
+          "message": {
+            "role": "assistant",
+            "content": "I couldn't find an answer in the documents."
+          }
+        }
+      ]
+    },
+    "ingest": {
+      "name": "Marigold.md",
+      "bytes": 89
+    },
+    "new_document": {
+      "id": "chatcmpl-bdc6bc38d7864dbb8416417c6a78f6a6",
+      "object": "chat.completion",
+      "created": 1798561295,
+      "model": "llama-3.2-3b-instruct-q4_k_m.gguf",
+      "citations": [
+        {
+          "file": "Marigold.md",
+          "page": 1,
+          "quote": "Project Marigold recovery phrase is Amber Finch 862.",
+          "context": "Project Marigold recovery phrase is Amber Finch 862. The escalation window is 36 minutes."
+        }
+      ],
+      "latency_ms": 10868,
+      "choices": [
+        {
+          "index": 0,
+          "finish_reason": "stop",
+          "message": {
+            "role": "assistant",
+            "content": "Project Marigold recovery phrase is Amber Finch 862. [1]"
+          }
+        }
+      ]
+    },
+    "after_restart": {
+      "id": "chatcmpl-44f49c46373f422a965446f01283c221",
+      "object": "chat.completion",
+      "created": 1798561324,
+      "model": "llama-3.2-3b-instruct-q4_k_m.gguf",
+      "citations": [
+        {
+          "file": "Marigold.md",
+          "page": 1,
+          "quote": "Project Marigold recovery phrase is Amber Finch 862.",
+          "context": "Project Marigold recovery phrase is Amber Finch 862. The escalation window is 36 minutes."
+        }
+      ],
+      "latency_ms": 15671,
+      "choices": [
+        {
+          "index": 0,
+          "finish_reason": "stop",
+          "message": {
+            "role": "assistant",
+            "content": "Project Marigold recovery phrase is Amber Finch 862. [1]"
+          }
+        }
+      ]
+    }
+  },
+  "failures": {
+    "Basalt": "Expected ['Silver Pine 208', '12 minutes'] and citations; got \"I couldn't find an answer in the documents.\", 0 citations",
+    "new_document": "Missing or unsupported fact: 36 minutes",
+    "after_restart": "Missing or unsupported fact: 36 minutes"
+  },
+  "limits": {
+    "NetworkMode": "none",
+    "Memory": 5368709120,
+    "CpuQuota": 200000,
+    "CpuPeriod": 100000,
+    "Privileged": false
+  },
+  "interfaces": [
+    "lo"
+  ],
+  "model": "llama-3.2-3b-instruct-q4_k_m.gguf"
+}

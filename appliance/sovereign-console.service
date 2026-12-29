@@ -1,0 +1,23 @@
+[Unit]
+Description=Sovereign AI bounded serial console
+After=systemd-user-sessions.service sovereign.service
+Conflicts=serial-getty@ttyS0.service
+
+[Service]
+ExecStart=/usr/bin/python3 -I -u /usr/local/lib/sovereign-console.py
+StandardInput=tty-force
+StandardOutput=tty
+StandardError=tty
+TTYPath=/dev/ttyS0
+TTYReset=yes
+TTYVHangup=yes
+StateDirectory=sovereign-console
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+Restart=always
+RestartSec=3
+
+[Install]
+WantedBy=multi-user.target

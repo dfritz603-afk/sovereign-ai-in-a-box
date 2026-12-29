@@ -1,0 +1,42 @@
+# Licensing and provenance — Built with Llama
+
+The public v1.2.0 appliance contains separately licensed components. This document records the notices shipped with that image. It does not grant new rights or assign a single license to the image, this repository, or the source exported under `app/`.
+
+## Forge and the application
+
+Dan Fritz developed Forge separately. The appliance bundles its `scout-runtime` package under `/app/fresh/test_agent/_vendored/scout_runtime/`, including `sovereign/`. The [runtime notice](release/1.2.0/Forge-Runtime-LICENSE) is MIT, copyright (c) 2026 Dan Fritz. Its SHA-256 matches both the file in the image and Forge’s `packages/scout-runtime/LICENSE`. This verifies the notice, not the revision or authorship of every bundled file.
+
+Keep the copyright and permission notice with copies or substantial portions of the MIT software, including exports of covered code. The README’s older “Do not redistribute the private runtime” warning does not describe the MIT terms for this component. Conversely, the runtime notice does not license the separate Forge builder, unrelated application code, or the appliance as a whole. Check the terms for anything else you plan to redistribute.
+
+## What ships in `/app/licenses/`
+
+| File | Scope |
+| --- | --- |
+| `Forge-Runtime-LICENSE` | Forge runtime — MIT |
+| `Tokenizers-LICENSE` | Hugging Face Tokenizers v0.22.2 — [Apache License 2.0](release/1.2.0/Tokenizers-LICENSE), not a license for model data |
+| `BGE-LICENSE` | BGE Small — MIT, copyright (c) 2022 staoxiao |
+| `Llama-LICENSE` and `Notice` | Llama 3.2 Community License Agreement and Meta attribution for Llama 3.2 3B Instruct. Preserve the notice and review the agreement’s use and redistribution conditions. |
+| `inventory.txt` | [Python distributions and RPMs](release/1.2.0/inventory.txt), not a complete license audit |
+
+The Tokenizers notice and inventory also match the release files by SHA-256. See the [model list](release/1.2.0/models.md). These checks cover the installed files, not earlier builds or every dependency’s obligations.
+
+## Image metadata
+
+The [v1.2.0 Containerfile](release/1.2.0/Containerfile) sets the version but inherits `org.opencontainers.image.licenses`:
+
+```text
+LicenseRef-Llama-3.2 AND MIT AND LicenseRef-Proprietary AND BSD-3-Clause
+```
+
+The label does not identify which files `LicenseRef-Proprietary` describes. It neither establishes that the runtime is proprietary nor accounts for the Apache-2.0 notice above. The separate `license=BSD-3-Clause` label accompanies Rocky Linux base metadata, not an appliance-wide grant.
+
+The local [source rebuild](app/build.sh) explicitly unsets both ambiguous inherited labels, points to `/app/licenses/` and checks the final metadata. This changes neither the original published v1.2.0 image nor anyone’s rights. Before adding an aggregate SPDX expression, map every `LicenseRef` to specific components and license texts in the release inventory.
+
+To inspect the local v1.2.0 image without starting the model:
+
+```sh
+id=ff54a8daaee6bbf8a4e3742f5d36d836ade10690b55b6d25f4c9f6e8860e00ab
+podman image inspect "$id" --format '{{json .Config.Labels}}'
+podman run --rm --network none --pull never --entrypoint /bin/sh "$id" \
+  -c 'sha256sum /app/licenses/*'
+```
