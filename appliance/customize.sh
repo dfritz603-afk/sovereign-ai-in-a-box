@@ -2,10 +2,17 @@
 set -eu
 cd /src
 export LIBGUESTFS_BACKEND=direct
+# systemd resolves the service account on the guest OS before RootDirectory.
+for db in passwd group; do
+  guestfish --ro --format=raw -a /disk.raw -m /dev/sda4 cat "/etc/$db" > "/src/$db.before"
+  awk -F: '$1=="saiagent" || $3==10001 {exit 1}' "/src/$db.before"
+done
 # Debian omits policycoreutils from the appliance package list.
 printf '%s\n' policycoreutils > /usr/lib/x86_64-linux-gnu/guestfs/supermin.d/sovereign-packages
 guestfish --format=raw -a /disk.raw -m /dev/sda4 <<'END'
 mkdir-p /opt/sovereign
+write-append /etc/group "saiagent:x:10001:\n"
+write-append /etc/passwd "saiagent:!:10001:10001:Offline service:/nonexistent:/sbin/nologin\n"
 mkdir-p /usr/local/lib
 mkdir-p /etc/cloud
 touch /etc/cloud/cloud-init.disabled

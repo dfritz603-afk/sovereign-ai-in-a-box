@@ -8,7 +8,7 @@ From the repository root, choose one:
 
 ```sh
 sh appliance/build.sh              # historical OCI app → sovereign.qcow2
-sh appliance/build.sh --local-app  # checkout app → sovereign-local-app.qcow2
+sh appliance/build.sh --local-app  # checkout app → sovereign-1.2.1.qcow2
 ```
 
 The default does not read `app/sovereign`. Local mode snapshots only `__init__.py`, `documents.py`, `index.html`, `retrieval.py`, `semantic.py`, `server.py` and `verification.py` from that directory. Missing files and file symlinks fail; additional files and caches are ignored. Review edits before building: hashes record the selected bytes, not approval of their contents.
@@ -21,8 +21,8 @@ Outputs and sidecars are in the same directory as the archive. From the reposito
 
 ```sh
 out="$HOME/Documents/Sovereign-AI-Deliverables"
-(cd "$out" && shasum -a 256 -c sovereign-local-app.qcow2.sha256)
-(cd app/sovereign && shasum -a 256 -c "$out/sovereign-local-app.qcow2.app.sha256")
+(cd "$out" && shasum -a 256 -c sovereign-1.2.1.qcow2.sha256)
+(cd app/sovereign && shasum -a 256 -c "$out/sovereign-1.2.1.qcow2.app.sha256")
 # For historical mode, only the disk checksum applies:
 (cd "$out" && shasum -a 256 -c sovereign.qcow2.sha256)
 ```

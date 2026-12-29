@@ -7,7 +7,7 @@ base="$out/rocky-base.qcow2"
 archive="$out/sovereign.oci"
 case $#:${1-} in
   0:) name=sovereign.qcow2 ;;
-  1:--local-app) name=sovereign-local-app.qcow2 ;;
+  1:--local-app) name=sovereign-1.2.1.qcow2 ;;
   *) echo "Usage: $0 [--local-app]" >&2; exit 2 ;;
 esac
 result="$out/$name"

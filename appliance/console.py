@@ -30,7 +30,7 @@ def supported(data, source):
 
 def api(cmd):
     q = question(cmd)
-    conn = http.client.HTTPConnection('127.0.0.1', 8080, timeout=300 if q else 10)
+    conn = http.client.HTTPConnection('127.0.0.1', 8080, timeout=1600 if q else 10)
     try:
         if q:
             payload = {'model':'local', 'messages':[{'role':'user', 'content':q}]}
@@ -73,6 +73,8 @@ def main():
             elif question(cmd) or cmd in ('health', 'status'):
                 interfaces = [name for _, name in socket.if_nameindex()]
                 print('Interfaces:', interfaces)
+                if question(cmd):
+                    print('Running local inference; software emulation may take several minutes.', flush=True)
                 data = api(cmd)
                 print(json.dumps(data)[:16384])
                 if cmd == 'test':

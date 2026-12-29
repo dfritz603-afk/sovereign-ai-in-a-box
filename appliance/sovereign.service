@@ -1,5 +1,5 @@
 [Unit]
-Description=Sovereign AI in a Box v1.2.0 (offline)
+Description=Sovereign AI in a Box (offline)
 RequiresMountsFor=/opt/sovereign
 After=network.target
 
@@ -7,8 +7,9 @@ After=network.target
 RootDirectory=/opt/sovereign
 MountAPIVFS=yes
 WorkingDirectory=/app
-User=10001
-Group=10001
+User=saiagent
+Group=saiagent
+Environment=SOVEREIGN_ANSWER_SECONDS=1500
 Environment=HOME=/home/agent PATH=/opt/venv/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
 Environment=AGENT_STATE_DIR=/app/state PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1 PYTHONPATH=/app/fresh
 Environment=SCOUT_LLM_PROVIDER=llama_cpp SCOUT_LLM_MODEL_PATH=/app/models/llama-3.2-3b-instruct-q4_k_m.gguf

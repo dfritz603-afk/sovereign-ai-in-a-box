@@ -16,6 +16,12 @@
 
 `demo/tests/live_acceptance.py` also passed all six API and Chromium cases on the release image. These times are individual observations, not latency guarantees. No VM timing is included here.
 
+### Additional release checks
+
+A fresh clone with the registry image pulled by digest into the same Podman store passed the six API and browser cases again. A deliberate `SOVEREIGN_ANSWER_SECONDS=1` run produced a model timeout: Chromium displayed HTTP 504, a retry instruction and re-enabled the sample button. The provider checks its deadline between operations; it is not an instantaneous interrupt.
+
+The model missed “How long do I have to escalate Project Granite?” despite retrieval finding the passage. “What is the escalation window for Project Granite?” returned the correct quote. “What documents do you have?” returned one document line rather than a complete inventory; use the library or `/status`. An absent Granite budget correctly produced an uncited abstention. This is an extractive demo, not general question answering.
+
 ## Local candidate — passed
 
 [Raw candidate results](evidence/candidate.json). The revised selector asks the local Llama model to decide whether a passage answers every part of the question. Retrieval can join adjacent sentences in a paragraph and prefers complete lexical matches over approximate matches. Distinct approved full matches still surface potential conflicts. This is a heuristic, not general entity resolution.
@@ -37,7 +43,7 @@ One measured run, same host and limits as below. Two additional consecutive `liv
 
 Local `sovereign-candidate.oci` SHA-256: `374e68a30e6236d0d51ff630b5bc62e9c5253fc85206552f0ad62e2814618343`.
 
-Corrected Rocky disk `sovereign-local-app.qcow2` SHA-256: `b8a912a16b17be2f47b3e7334e063b2a21ff34e93a38e04176ac2ab52ef652da`. Disk structure, output checksum and all seven staged app file hashes passed. **Guest boot not tested.**
+Superseded Rocky disk `sovereign-local-app.qcow2` SHA-256: `b8a912a16b17be2f47b3e7334e063b2a21ff34e93a38e04176ac2ab52ef652da`. Disk structure, output checksum and all seven staged app file hashes passed. **Failed guest acceptance:** the console booted but the API was unreachable. On the second run `journalctl` identified `217/USER`: the account was present only inside the service filesystem, not the Rocky guest that starts the service.
 
 ## Historical baseline (commit c675af6)
 
@@ -69,5 +75,5 @@ The runner emits JSON and exits nonzero on an answer mismatch. It creates and re
 ## Artifacts (only the video is in Git)
 
 - Browser recording `Sovereign-AI.mp4`, 61.40 s, H.264 1280×720, shortened waits labeled. SHA-256 `bc39208611bc59422fb6b7c3db94e6afbab20b3063e2fcf85c678f155d956904`.
-- Rocky disk candidate `sovereign.qcow2`, SHA-256 `a14508c47ec8aed911215008e08dec300e15b430de16b546e3ceeeef9e0c8cb6`. `qemu-img check` found no errors. Boot, guest query and reboot remain unverified.
+- Rocky disk candidate `sovereign.qcow2`, SHA-256 `a14508c47ec8aed911215008e08dec300e15b430de16b546e3ceeeef9e0c8cb6`. `qemu-img check` found no errors. Historical disk; superseded. Do not use it for acceptance.
 - v1.2.0 `sovereign.oci`, SHA-256 `4f1a6c09a66709e1f028784e11a22a18c9864b46f5ad06631c7c7c18b09841c9`. Not the historical `forge.oci` archive.

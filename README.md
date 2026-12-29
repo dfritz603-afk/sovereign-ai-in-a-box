@@ -42,7 +42,7 @@ curl -sS -i --max-time 95 http://127.0.0.1:18082/v1/chat/completions -H 'Content
 
 - Expect `cb11775c68d973ca8e80c73f2bab3dcd837b3c92e3230dbfc979a90264951b71 running none`. The bridge uses `podman exec`; no host port is published by the container. A healthy HTTP service alone does not prove inference works.
 - **Connection refused / 502:** check Podman, foreground launcher and port. **503 / 504:** check `podman logs --tail 30 sovereign-121`, close other models and retry. Do not post private logs or documents. Share the OS, CPU architecture, version, sample question and HTTP status.
-- **HTTP 200 with no citations:** check the file is in this container and contains the answer as searchable text. Scanned PDFs need OCR first. Try one fact per question. Retrieval can miss evidence. The API supports non-streaming chat and uses the final user message, not conversation history.
+- **HTTP 200 with no citations:** check the file is in this container and contains the answer as searchable text. Scanned PDFs need OCR first. Try one fact per question and use wording from the file. For example, “What is the escalation window for Project Granite?” worked where “How long do I have to escalate Project Granite?” did not. Use the document list in the interface, not chat, to see which files are loaded. Retrieval can miss evidence. The API supports non-streaming chat and uses the final user message, not conversation history.
 
 ## Offline OS boot — separate from the browser demo
 
