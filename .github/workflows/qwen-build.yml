@@ -1,0 +1,52 @@
+name: Verify ARM64 release archive
+on:
+  push:
+    branches: [dev/qwen-distribution]
+    paths: ['.github/workflows/qwen-build.yml', 'release/1.3.0/**']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  offline:
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Check Linux ARM64 and setup dependencies
+        run: |
+          test "$(uname -m)" = aarch64
+          if ! command -v podman; then sudo apt-get update && sudo apt-get install -y podman; fi
+          podman --version
+          df -h .
+          python3 -B -m unittest discover -s portable
+          python3 -S -B -c 'import sys; sys.path.insert(0,"demo/tests"); import live_acceptance'
+          python3 portable/run.py check
+      - name: Build from upstream sources
+        run: python3 -B release/1.3.0/build.py
+      - name: Verify cited inference and restart
+        run: |
+          image=$(< ~/.cache/sai-local/arm64-dist.id)
+          test "$(podman image inspect "$image" --format '{{.Architecture}}')" = arm64
+          python3 -B demo/tests/measure.py "$image"
+      - name: Rehearse twice through the judge launcher
+        run: |
+          python3 -m venv "$RUNNER_TEMP/pw"
+          source "$RUNNER_TEMP/pw/bin/activate"
+          python -m pip install playwright
+          python -m playwright install --with-deps chromium
+          python -B benchmark/rehearse.py "$(< ~/.cache/sai-local/arm64-dist.id)"      - name: Verify model and package
+        run: |
+          image=$(< ~/.cache/sai-local/arm64-dist.id)
+          podman run --rm --pull=never --network=none --entrypoint sh "$image" -ec 'test "$(id -u)" = 10001; sha256sum -c checksums; test -s licenses/BGE-LICENSE; test -s licenses/NOTICE; ls -l documents licenses; cat licenses/python.txt'
+          podman save --format oci-archive -o "$RUNNER_TEMP/arm64.oci" "$image"
+          cd "$RUNNER_TEMP"
+          sha256sum arm64.oci
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: qwen-arm64
+          path: ${{ runner.temp }}/arm64.oci
+          compression-level: 0
+          retention-days: 1
+          if-no-files-found: error

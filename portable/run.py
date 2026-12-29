@@ -65,17 +65,29 @@ def fetch(path, url, expected):
         out.replace(path)
 
 
-def setup(arch, state):
+def setup(arch, state, *, distribution=False):
     cache = CACHE / 'models'
     cache.mkdir(parents=True, exist_ok=True)
     for name, (url, sha) in ASSETS.items():
         fetch(cache/name, url, sha)
-    runtime = 'localhost/sai-native:runtime'
+    runtime = 'localhost/sai-dist:runtime' if distribution else 'localhost/sai-native:runtime'
     rocky = 'docker.io/rockylinux/rockylinux@sha256:' + BASE[arch]
     print('Building the CPU runtime. Compilation may be quiet for several minutes.', flush=True)
     with tempfile.TemporaryDirectory() as d:
         root = Path(d)
         shutil.copy(HERE/'Runtime', root)
+        if distribution:
+            recipe = root/'Runtime'
+            source = recipe.read_text().replace('FROM ${ROCKY}', 'FROM ${ROCKY} AS builder')
+            flags = '-DGGML_NATIVE=OFF ' + ('-DGGML_CPU_ARM_ARCH=armv8-a' if arch == 'arm64' else '-DGGML_AVX=ON -DGGML_AVX2=ON -DGGML_FMA=ON -DGGML_F16C=ON -DGGML_AVX512=OFF')
+            if source.count('-DGGML_NATIVE=ON') != 1:
+                raise RuntimeError('Unexpected CPU flags')
+            recipe.write_text(source.replace('-DGGML_NATIVE=ON', flags) + """
+FROM ${ROCKY}
+RUN dnf -y --setopt=install_weak_deps=False install python3.12 libgomp libstdc++ && dnf clean all
+COPY --from=builder /usr/local/ /usr/local/
+RUN python3.12 -c 'import llama_cpp,onnxruntime,tokenizers,pypdf'
+""")
         subprocess.run(['podman', 'build', '--build-arg', 'ROCKY='+rocky, '-t', runtime, '-f', str(root/'Runtime'), d], check=True)
         (root/'models').mkdir()
         for name in ASSETS:
@@ -91,7 +103,17 @@ def setup(arch, state):
             shutil.copy(ROOT/'demo/documents'/name, root/'documents')
         for name in ('serve.py', 'Image'):
             shutil.copy(HERE/name, root)
-        subprocess.run(['podman','build','--pull=never','--network=none','--build-arg','RUNTIME='+runtime,'--iidfile',str(root/'id'),'-f',str(root/'Image'),d], check=True)
+        extra = []
+        if distribution:
+            for name in ('BGE-LICENSE', 'llama.cpp-LICENSE', 'NOTICE'):
+                shutil.copy(ROOT/'release/1.3.0'/name, root/'licenses')
+            extra = ['--unsetlabel','license','--unsetlabel','org.opencontainers.image.licenses']
+            recipe = root/'Image'
+            recipe.write_text(recipe.read_text().replace('USER 10001:10001', """RUN rpm -qa --qf '%{NAME} %{VERSION}-%{RELEASE} %{ARCH} %{SOURCERPM} %{LICENSE}\\n' | sort > licenses/rpm.txt
+RUN python3.12 -c 'import importlib.metadata as m; print(*sorted({d.name+"=="+d.version for d in m.distributions()}),sep=chr(10))' > licenses/python.txt
+LABEL org.opencontainers.image.title="Sovereign AI in a Box" org.opencontainers.image.version="1.3.0" org.opencontainers.image.authors="Dan Fritz" org.opencontainers.image.source="https://github.com/dfritz603-afk/sovereign-ai-in-a-box" org.opencontainers.image.vendor="Dan Fritz" io.sovereign.notices="/app/licenses/" name="sovereign-ai-in-a-box" version="1.3.0" vendor="Dan Fritz" summary="Qwen local document Q&A on Rocky Linux"
+USER 10001:10001"""))
+        subprocess.run(['podman','build',*extra,'--pull=never','--network=none','--build-arg','RUNTIME='+runtime,'--iidfile',str(root/'id'),'-f',str(root/'Image'),d], check=True)
         image = (root/'id').read_text().strip().removeprefix('sha256:')
         if not re.fullmatch('[0-9a-f]{64}', image):
             raise RuntimeError('Missing build ID')
