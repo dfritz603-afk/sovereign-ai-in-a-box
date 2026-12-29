@@ -3,7 +3,6 @@
 import argparse
 from pathlib import Path
 from urllib.parse import urlsplit
-from playwright.sync_api import sync_playwright, expect
 
 DOCS = Path(__file__).resolve().parents[1] / 'documents'
 CASES = {
@@ -18,6 +17,7 @@ def check(data, case, page=None):
     answer = data['choices'][0]['message']['content'].strip()
     cites = data['citations']
     if page:
+        from playwright.sync_api import expect
         status = page.get_by_role('status')
         expect(status).to_be_visible()
         expect(status).to_have_text(answer)
@@ -45,6 +45,7 @@ def check(data, case, page=None):
 
 
 def main():
+    from playwright.sync_api import sync_playwright
     parser = argparse.ArgumentParser()
     parser.add_argument('url')
     base = parser.parse_args().url.rstrip('/')

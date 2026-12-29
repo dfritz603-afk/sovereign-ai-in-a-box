@@ -3,7 +3,7 @@ on:
   workflow_dispatch:
   push:
     branches: [dev/native-mac]
-    paths: ['portable/**', '.github/workflows/portable.yml']
+    paths: ['portable/**', '.github/workflows/portable.yml', 'demo/tests/**']
 permissions:
   contents: read
 jobs:
@@ -21,6 +21,7 @@ jobs:
           podman --version
           df -h .
           python3 -B -m unittest discover -s portable
+          python3 -S -B -c 'import sys; sys.path.insert(0,"demo/tests"); import live_acceptance'
           python3 portable/run.py check
       - name: Build from upstream sources
         run: python3 portable/run.py setup
