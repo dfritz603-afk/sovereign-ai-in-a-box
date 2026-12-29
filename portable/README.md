@@ -2,7 +2,7 @@
 
 This is a local CPU build for Podman. On Apple silicon it selects **Linux arm64** and compiles llama.cpp inside the Linux VM. No Rosetta, Metal, paid API, private registry login, pre-existing image ID or Dan-specific folders. It runs the same document app and pinned Qwen and BGE files as RC3, with a separate in-process llama.cpp adapter. This is a container, **not** a boot of the standalone x86 guest disk. Do not use `demo/mac`, the x86 release pull or the presenter’s image ID.
 
-**Validation status:** Apple silicon is a preview, not tested on physical M-series hardware yet. ARM64 Rocky and dependency availability alone do not prove inference. The [RC3 results](../TEST-RESULTS.md) are not Apple silicon measurements. Do not rely on this for a presentation until the checks below pass on the actual laptop.
+**Validation status:** [Native ARM64 Linux passed a clean build, inference, restart and two browser runs](https://github.com/dfritz603-afk/sovereign-ai-in-a-box/actions/runs/52624702898). The same setup also passed on an Intel Mac. Apple silicon remains a preview until tested on physical M-series hardware. Run the checks below on the actual presentation laptop before relying on it.
 
 ## 1 · Prepare once, online
 

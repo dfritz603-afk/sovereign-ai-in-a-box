@@ -1,5 +1,11 @@
 # Acceptance — 29 December 2026
 
+## Portable Rocky build · Mac setup path
+
+The [native Linux ARM64 run](https://github.com/dfritz603-afk/sovereign-ai-in-a-box/actions/runs/52624702898) built from public sources on a clean Ubuntu ARM runner at `26fcd78`. It measured 8.95 s from container creation to a verified answer (excludes setup), verified uploads after restart, then passed two launcher cycles with Granite, Basalt and an unsupported question in both the API and Chromium. Both cycles stopped with container network mode `none`. The [first run](https://github.com/dfritz603-afk/sovereign-ai-in-a-box/actions/runs/52623641107) built the image but failed before inference because the API test imported Playwright; that import now occurs only in the browser test.
+
+On an Intel Mac using Podman, a fresh checkout reusing the locally built portable image also passed both browser/API cycles and the separate upload/restart test (8.994 s to first verified answer). Neither result tests macOS on physical Apple silicon, the standalone VM or all possible questions. Use the [Mac guide](portable/README.md) to check the actual presentation laptop.
+
 ## Hackathon candidate · Qwen RC3
 
 Use the [judging card](JUDGE.md) for the prepared machine. The [head-to-head comparison](benchmark/README.md) separated model choice from subsequent retrieval fixes. No Qwen weights or disk are included in the repository.
