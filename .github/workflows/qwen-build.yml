@@ -36,7 +36,8 @@ jobs:
           source "$RUNNER_TEMP/pw/bin/activate"
           python -m pip install playwright
           python -m playwright install --with-deps chromium
-          python -B benchmark/rehearse.py "$(< ~/.cache/sai-local/arm64-dist.id)"      - name: Verify model and package
+          python -B benchmark/rehearse.py "$(< ~/.cache/sai-local/arm64-dist.id)"
+      - name: Verify model and package
         run: |
           image=$(< ~/.cache/sai-local/arm64-dist.id)
           podman run --rm --pull=never --network=none --entrypoint sh "$image" -ec 'test "$(id -u)" = 10001; sha256sum -c checksums; test -s licenses/BGE-LICENSE; test -s licenses/NOTICE; ls -l documents licenses; cat licenses/python.txt'
