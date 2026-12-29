@@ -42,7 +42,8 @@ def _chat(root, port):
     path = root / SOURCE
     if path.is_symlink() or not path.is_file():
         return None, 'Missing regular file: ' + SOURCE
-    conn = HTTPConnection('127.0.0.1', port, timeout=20)
+    from .server import ANSWER_SECONDS
+    conn = HTTPConnection('127.0.0.1', port, timeout=ANSWER_SECONDS + 5)
     try:
         body = json.dumps({'messages': [{'role': 'user', 'content': QUESTION}]})
         conn.request('POST', '/v1/chat/completions', body, {'Content-Type': 'application/json'})

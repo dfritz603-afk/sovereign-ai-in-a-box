@@ -2,6 +2,8 @@
 
 Local evaluation only. Use the model and runtime only under the applicable terms; do not publish the disk. The disk contains the unpacked v1.2.0 OCI payload, including its licenses, on a writable ext4 partition. The original Rocky Linux 9 GenericCloud kernel and bootloader start systemd. The API runs as UID 10001 under `RootDirectory=/opt/sovereign`, not as a Podman daemon. No image download or package installation occurs at boot. Cloud-init, sshd and the ttyS0 login prompt are disabled. Keep the serial device private: anyone with console access can query the documents, view logs, reboot or power off. No shell login is provided.
 
+> **Experimental:** the initial QEMU test reached the Rocky console but the API refused connections. Use the v1.2.1 browser path in the [main README](../README.md) for a working demo.
+
 ## Boot an independent working copy
 
 For the corrected candidate use `sovereign-local-app.qcow2` instead of `sovereign.qcow2`. See [build modes and checksums](BUILD.md). For automated acceptance on a machine with QEMU, run `python3 appliance/accept.py "$HOME/Documents/Sovereign-AI-Deliverables/sovereign-local-app.qcow2"` from the repo. It uses software emulation with 5 GiB RAM, no NIC and a temporary snapshot spanning two boots. Preserve the timestamped serial transcript. The parser unit tests simulate the console and do not count as VM acceptance.

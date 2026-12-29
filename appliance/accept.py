@@ -122,14 +122,27 @@ def exercise(peer, log, timeout, retry=3):
     for cycle in (1, 2):
         boot = boot_id(receive(), previous)
         event('boot %d console %s' % (cycle, boot))
+        attempts = 0
         while True:
             send('health')
             if healthy(receive()):
                 break
+            attempts += 1
+            if attempts % 5 == 0:
+                send('logs')
+                receive()
+            if attempts >= 60:
+                raise TimeoutError('Service never became healthy; see serial logs')
             time.sleep(min(retry, remaining()))
         event('healthy')
         send('test')
-        validate(receive(), boot)
+        frame = receive()
+        try:
+            validate(frame, boot)
+        except ValueError:
+            send('logs')
+            receive()
+            raise
         event('verified ' + boot)
         previous = boot
         send('reboot' if cycle == 1 else 'poweroff')

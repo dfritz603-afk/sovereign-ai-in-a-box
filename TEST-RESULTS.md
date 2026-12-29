@@ -1,4 +1,20 @@
-# Container acceptance — 29 December 2026
+# Acceptance — 29 December 2026
+
+## Public container v1.2.1
+
+[Raw timings and responses](evidence/v1.2.1.json). Fresh container with no network, 2 CPUs / 5 GiB, same host as the baseline. An earlier pre-release under load failed an HTTP request during the Marigold test (curl exit 22; exact status was not retained). The release extends the 15-second per-passage timeout to a shared 70-second selection budget, reports HTTP errors in the UI, and checks a live Basalt citation on launch. This does not establish the cause on any other machine.
+
+| Check | Seconds | Observed |
+|---|---:|---|
+| Start to first verified answer | 13.542 | Includes service health and Granite |
+| Granite | 10.222 | Correct quote |
+| Basalt | 7.196 | Correct quote |
+| Unsupported | 0.828 | No citation |
+| Verification | 11.534 | All five checks passed |
+| New upload query | 5.600 | Both sentences cited |
+| After restart | 14.587 | Identical file bytes and both facts |
+
+`demo/tests/live_acceptance.py` also passed all six API and Chromium cases on the release image. These times are individual observations, not latency guarantees. No VM timing is included here.
 
 ## Local candidate — passed
 
@@ -50,7 +66,7 @@ python3 -B demo/tests/measure.py localhost/sovereign-source:offline-review
 
 The runner emits JSON and exits nonzero on an answer mismatch. It creates and removes its own container. The raw reports include the exact image IDs. Use the baseline source revision for the second column. Do not infer VM acceptance from these results.
 
-## Local artifacts (not in Git)
+## Artifacts (only the video is in Git)
 
 - Browser recording `Sovereign-AI.mp4`, 61.40 s, H.264 1280×720, shortened waits labeled. SHA-256 `bc39208611bc59422fb6b7c3db94e6afbab20b3063e2fcf85c678f155d956904`.
 - Rocky disk candidate `sovereign.qcow2`, SHA-256 `a14508c47ec8aed911215008e08dec300e15b430de16b546e3ceeeef9e0c8cb6`. `qemu-img check` found no errors. Boot, guest query and reboot remain unverified.

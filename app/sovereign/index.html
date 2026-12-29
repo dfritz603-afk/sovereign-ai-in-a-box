@@ -92,13 +92,21 @@ form.onsubmit = async event => {
   $('#sourcePreview').hidden = true;
   links.replaceChildren();
   answer.className = 'empty';
-  answer.textContent = 'Waiting for a response…';
+  answer.textContent = 'Searching local documents… First model load can take a minute.';
+  const started = Date.now();
+  const ticker = setInterval(() => { answer.textContent = `Waiting for the local model · ${Math.floor((Date.now()-started)/1000)} s`; }, 1000);
+  const controller = new AbortController();
+  const timeout = setTimeout(() => controller.abort(), 95000);
   try {
-    const result = await fetch('/v1/chat/completions',{method:'POST',mode:'same-origin',headers:{'Content-Type':'application/json'},body});
+    const result = await fetch('/v1/chat/completions',{method:'POST',mode:'same-origin',headers:{'Content-Type':'application/json'},body,signal:controller.signal});
     const raw = await result.text();
     const status = `HTTP ${result.status}`;
     $('#response').textContent = status+'\n'+raw;
-    if (!result.ok) throw Error(status);
+    if (!result.ok) {
+      let reason;
+      try { reason = JSON.parse(raw)?.error?.message; } catch {}
+      throw Error(`${status}: ${reason || 'Check that Podman and the local bridge are running. Retry the sample.'}`);
+    }
     const data = JSON.parse(raw);
     $('#response').textContent = status+'\n'+JSON.stringify(data,null,2);
     const text = data.choices?.[0]?.message?.content;
@@ -109,9 +117,11 @@ form.onsubmit = async event => {
     passage.textContent = data.citations?.length ? 'Select a citation to inspect the passage.' : 'No citations returned.';
     data.citations?.forEach(cite);
   } catch(error) {
-    answer.textContent = 'Request failed: '+error.message;
+    answer.textContent = error.name === 'AbortError' ? 'Local service timed out. Restart the bridge and retry the sample.' : 'Request failed: '+error.message;
     if (!$('#response').textContent) $('#response').textContent = error.message;
   } finally {
+    clearInterval(ticker);
+    clearTimeout(timeout);
     sample.disabled = $('form button').disabled = query.readOnly = false;
   }
 };

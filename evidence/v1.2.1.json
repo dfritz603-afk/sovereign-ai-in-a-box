@@ -1,0 +1,188 @@
+{
+  "image_id": "cb11775c68d973ca8e80c73f2bab3dcd837b3c92e3230dbfc979a90264951b71",
+  "started_utc": "2026-12-29T19:30:34.775815+00:00",
+  "scope": "Podman already running; client wall seconds including podman exec and curl",
+  "timings_s": {
+    "create_to_health": 2.866,
+    "Granite": 10.222,
+    "create_to_first_verified_answer": 13.542,
+    "Basalt": 7.196,
+    "unsupported": 0.828,
+    "verification": 11.534,
+    "ingest": 0.164,
+    "new_document": 5.6,
+    "restart_to_health": 3.096,
+    "persisted_bytes": 0.159,
+    "after_restart": 14.587
+  },
+  "responses": {
+    "Granite": {
+      "id": "chatcmpl-e2ef82f95abd4cd78ec24afb879e6154",
+      "object": "chat.completion",
+      "created": 1798572648,
+      "model": "llama-3.2-3b-instruct-q4_k_m.gguf",
+      "citations": [
+        {
+          "file": "GR-2026-042.md",
+          "page": 1,
+          "quote": "The Project Granite recovery phrase is Copper Falcon 731 and the escalation window is 47 minutes.",
+          "context": "# Project Granite | Recovery procedure\n\nFictional exercise document \u2022 GR-2026-042 \u2022 Revision 3\n\nThe Project Granite recovery phrase is Copper Falcon 731 and the escalation window is 47 minutes.\n\nRecord each exercise in the local incident ledger. The shift lead confirms closure.\n"
+        }
+      ],
+      "latency_ms": 10052,
+      "choices": [
+        {
+          "index": 0,
+          "finish_reason": "stop",
+          "message": {
+            "role": "assistant",
+            "content": "The Project Granite recovery phrase is Copper Falcon 731 and the escalation window is 47 minutes. [1]"
+          }
+        }
+      ]
+    },
+    "Basalt": {
+      "id": "chatcmpl-6ecd516e245e443c9381dc7d39ecc4c1",
+      "object": "chat.completion",
+      "created": 1798572655,
+      "model": "llama-3.2-3b-instruct-q4_k_m.gguf",
+      "citations": [
+        {
+          "file": "BS-2026-019.md",
+          "page": 1,
+          "quote": "The Project Basalt recovery phrase is Silver Pine 208 and the escalation window is 12 minutes.",
+          "context": "# Project Basalt | Recovery procedure\n\nFictional exercise document \u2022 BS-2026-019 \u2022 Revision 1\n\nThe Project Basalt recovery phrase is Silver Pine 208 and the escalation window is 12 minutes.\n"
+        }
+      ],
+      "latency_ms": 7034,
+      "choices": [
+        {
+          "index": 0,
+          "finish_reason": "stop",
+          "message": {
+            "role": "assistant",
+            "content": "The Project Basalt recovery phrase is Silver Pine 208 and the escalation window is 12 minutes. [1]"
+          }
+        }
+      ]
+    },
+    "unsupported": {
+      "id": "chatcmpl-41eeea5aa06a4e089e272b7dd55ccce0",
+      "object": "chat.completion",
+      "created": 1798572656,
+      "model": "llama-3.2-3b-instruct-q4_k_m.gguf",
+      "citations": [],
+      "latency_ms": 643,
+      "choices": [
+        {
+          "index": 0,
+          "finish_reason": "stop",
+          "message": {
+            "role": "assistant",
+            "content": "I couldn't find an answer in the documents."
+          }
+        }
+      ]
+    },
+    "verification": {
+      "checks": [
+        {
+          "name": "OS",
+          "status": "pass",
+          "detail": "Linux"
+        },
+        {
+          "name": "Network interfaces",
+          "status": "pass",
+          "detail": "lo"
+        },
+        {
+          "name": "GGUF SHA-256",
+          "status": "pass",
+          "detail": "dde5aa3fc5ffc17176b5e8bdc82f587b24b2678c6c66101bf7da77af9f7ccdff"
+        },
+        {
+          "name": "Semantic readiness",
+          "status": "pass",
+          "detail": "BGE loaded"
+        },
+        {
+          "name": "Granite chat and citation",
+          "status": "pass",
+          "detail": "GR-2026-042.md: The Project Granite recovery phrase is Copper Falcon 731 and the escalation window is 47 minutes."
+        }
+      ],
+      "timestamp": "2026-12-29T19:31:07.904857+00:00"
+    },
+    "ingest": {
+      "name": "Marigold.md",
+      "bytes": 89
+    },
+    "new_document": {
+      "id": "chatcmpl-70e5b7c50e124be493ef05b5a032e045",
+      "object": "chat.completion",
+      "created": 1798572673,
+      "model": "llama-3.2-3b-instruct-q4_k_m.gguf",
+      "citations": [
+        {
+          "file": "Marigold.md",
+          "page": 1,
+          "quote": "Project Marigold recovery phrase is Amber Finch 862. The escalation window is 36 minutes.",
+          "context": "Project Marigold recovery phrase is Amber Finch 862. The escalation window is 36 minutes."
+        }
+      ],
+      "latency_ms": 5432,
+      "choices": [
+        {
+          "index": 0,
+          "finish_reason": "stop",
+          "message": {
+            "role": "assistant",
+            "content": "Project Marigold recovery phrase is Amber Finch 862. The escalation window is 36 minutes. [1]"
+          }
+        }
+      ]
+    },
+    "persisted_bytes": {
+      "name": "Marigold.md",
+      "data_base64": "UHJvamVjdCBNYXJpZ29sZCByZWNvdmVyeSBwaHJhc2UgaXMgQW1iZXIgRmluY2ggODYyLiBUaGUgZXNjYWxhdGlvbiB3aW5kb3cgaXMgMzYgbWludXRlcy4="
+    },
+    "after_restart": {
+      "id": "chatcmpl-fb4ca6d48d8144ffb4a200adc699c7c6",
+      "object": "chat.completion",
+      "created": 1798572701,
+      "model": "llama-3.2-3b-instruct-q4_k_m.gguf",
+      "citations": [
+        {
+          "file": "Marigold.md",
+          "page": 1,
+          "quote": "Project Marigold recovery phrase is Amber Finch 862. The escalation window is 36 minutes.",
+          "context": "Project Marigold recovery phrase is Amber Finch 862. The escalation window is 36 minutes."
+        }
+      ],
+      "latency_ms": 14396,
+      "choices": [
+        {
+          "index": 0,
+          "finish_reason": "stop",
+          "message": {
+            "role": "assistant",
+            "content": "Project Marigold recovery phrase is Amber Finch 862. The escalation window is 36 minutes. [1]"
+          }
+        }
+      ]
+    }
+  },
+  "failures": {},
+  "limits": {
+    "NetworkMode": "none",
+    "Memory": 5368709120,
+    "CpuQuota": 200000,
+    "CpuPeriod": 100000,
+    "Privileged": false
+  },
+  "interfaces": [
+    "lo"
+  ],
+  "model": "llama-3.2-3b-instruct-q4_k_m.gguf"
+}

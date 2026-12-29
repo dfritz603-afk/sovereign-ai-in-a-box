@@ -1,6 +1,6 @@
 # Rebuild the Sovereign application
 
-**Revision note:** The export described below is at `c675af6`. The local candidate changes `retrieval.py` and `server.py` to fix missed citations and incomplete answers. Compare the baseline with `git diff c675af6 -- app/sovereign`. The public-image baseline check is expected to report those two differences on the candidate, not on the original export.
+**Revision note:** The export described below is at `c675af6`. The v1.2.1 release changes `retrieval.py`, `index.html`, `verification.py` and `server.py` to fix missed citations and incomplete answers. Compare the baseline with `git diff c675af6 -- app/sovereign`. The public-image baseline check is expected to report those four differences on the candidate, not on the original export.
 
 `sovereign/` is the complete application directory copied with `podman cp` from a stopped container created from the public v1.2.0 image, ID `ff54a8daaee6bbf8a4e3742f5d36d836ade10690b55b6d25f4c9f6e8860e00ab`, at `/app/fresh/test_agent/_vendored/scout_runtime/sovereign`. The package contains `__init__.py`, document handling (`documents.py`), lexical and semantic retrieval (`retrieval.py`, `semantic.py`), the HTTP API and evidence selection (`server.py`), the UI (`index.html`) and runtime checks (`verification.py`). All seven files matched the original by SHA-256.
 
@@ -31,6 +31,6 @@ set -e
 sh app/build.sh
 ```
 
-The build script checks license metadata, then imports the server under its real package name, checks its location and compares file names and SHA-256 hashes with the checkout, ignoring local Python caches. The checker overrides the default command, so no model starts. For a live demo use `localhost/sovereign-source:offline-review` instead of the release ID in the [offline run instructions](../README.md).
+The build script checks license metadata, then imports the server under its real package name, checks its location and compares file names and SHA-256 hashes with the checkout, ignoring local Python caches. The checker overrides the default command, so no model starts. For a local rebuild use `podman run -d --name source-demo --network none --pull=never --cpus 2 --memory 5g --memory-swap 5g localhost/sovereign-source:offline-review` and `python3 demo/bridge.py --name source-demo`. Stop with Ctrl-C and `podman stop source-demo`. The [release launcher](../README.md) intentionally requires the exact published image.
 
 **Edit check performed:** In a disposable copy only, adding `REVIEW_PROBE = 18473` to `server.py` and appending `<!--18473-->` to `index.html` made the baseline check fail on exactly those two files. Rebuilding that copy passed the file check. Importing `test_agent._vendored.scout_runtime.sovereign.server` returned the new constant, and a loopback `GET /` against `make_server` with a stub provider returned HTTP 200 with the new HTML marker. Neither marker is in the review build. This tests source selection, not inference quality.

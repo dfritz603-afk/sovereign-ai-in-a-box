@@ -30,7 +30,7 @@ LicenseRef-Llama-3.2 AND MIT AND LicenseRef-Proprietary AND BSD-3-Clause
 
 The label does not identify which files `LicenseRef-Proprietary` describes. It neither establishes that the runtime is proprietary nor accounts for the Apache-2.0 notice above. The separate `license=BSD-3-Clause` label accompanies Rocky Linux base metadata, not an appliance-wide grant.
 
-The local [source rebuild](app/build.sh) explicitly unsets both ambiguous inherited labels, points to `/app/licenses/` and checks the final metadata. This changes neither the original published v1.2.0 image nor anyone’s rights. Before adding an aggregate SPDX expression, map every `LicenseRef` to specific components and license texts in the release inventory.
+The public v1.2.1 [source rebuild](app/build.sh) explicitly unsets both ambiguous inherited labels, points to `/app/licenses/` and checks the final metadata. This changes neither the original published v1.2.0 image nor anyone’s rights. Before adding an aggregate SPDX expression, map every `LicenseRef` to specific components and license texts in the release inventory.
 
 To inspect the local v1.2.0 image without starting the model:
 

@@ -1,89 +1,55 @@
-# Sovereign AI in a Box
+# Sovereign AI in a Box · v1.2.1
 
-CIQ hackathon · Rocky Linux 9 · Built with Llama 3.2 and BGE Small
+Rocky Linux 9 · Built with Llama 3.2 and BGE Small · Linux x86-64
 
-Ask a question offline, inspect the exact passage that supports the answer, then ask something the documents cannot answer. The model selects evidence; the service returns verbatim quotes.
+Ask a question about a local document, check the highlighted quote, then ask for something the document doesn't say. The local model selects passages, not free-form answers. It does not browse the internet or act as a general chatbot.
 
-[Measured acceptance results](TEST-RESULTS.md) — the local rebuild passed Basalt and multi-sentence Marigold where the older public image failed. To demonstrate the fixes, follow [the source rebuild](app/README.md), then use `localhost/sovereign-source:offline-review` instead of `"$id"` in the `podman run` command below. Do not run two copies at once.
+## Start here — browser and API
 
-## Pick a demo
+Use an x86-64 machine with Podman running (8 GiB available to the Podman VM recommended), Python 3.10+ and a free port 18082. Allow 5 GiB for this container. ARM emulation is not validated. Use only fictional documents. The prepared-Mac scripts in `demo/mac` target an older private setup; **do not use those scripts for this release**.
 
-- [Rocky Linux VM](appliance/README.md) — boot a local QCOW2 working copy without a network adapter. The serial console calls the guest API; this is a GenericCloud-based candidate, not bootc. Disk integrity checked; boot and guest inference still require acceptance.
-- **Browser demo** — use the v1.2.0 container below for the visual walkthrough. Starting Podman is not an OS boot. The bridge stays on host loopback.
-- [Application source and rebuild](app/README.md) · [Record the browser walkthrough](recording/README.md) · [Licenses and provenance](LICENSING.md)
+**Upgrading?** Stop your old bridge first with Ctrl-C. If you started `judge-demo` for v1.2.0, stop it with `podman stop judge-demo`. A pull does not upgrade an existing container. The new launcher uses `sovereign-121` and leaves old containers and their uploads untouched. Re-upload any demo files you need.
 
-`scout_runtime` is the bundled runtime from Dan Fritz’s separately developed Forge project. The application runs without a hosted Forge service. The private generator is not part of this repo. The MIT runtime notice does not cover the entire image.
-
-## Distribution build v1.2.0 (Linux x86-64)
-
-This separate package uses the same application, UI, models and dependencies as v1.1.0. Only notices, documentation, inventory and the version label changed. [Python and RPM inventory](release/1.2.0/inventory.txt) · [Forge runtime license](release/1.2.0/Forge-Runtime-LICENSE) · [Tokenizers license](release/1.2.0/Tokenizers-LICENSE). These licenses apply to the named components, not to the entire image. See `/app/licenses` for the model terms.
-
-Use Podman, Python 3.10+ and curl. Start Podman and run the following from this repository. The public v1.2.0 package needs no login. Download before disconnecting.
-
-```bash
-set -e
-image=ghcr.io/dfritz603-afk/sovereign-ai-in-a-box-public:v1.2.0
-podman pull "$image"
-id=ff54a8daaee6bbf8a4e3742f5d36d836ade10690b55b6d25f4c9f6e8860e00ab
-test "$(podman image inspect "$image" --format '{{.Id}}')" = "$id"
-# Disconnect now. Use a free port 18082 and no other running demo.
-podman run -d --name judge-demo --network none --pull=never --memory=5g --memory-swap=5g --cpus=2 "$id"
-python3 demo/bridge.py --name judge-demo
-```
-
-Open http://127.0.0.1:18082 after startup. Run verification and inspect the highlighted source. Use fictional files only. In another terminal:
+While online, get the current repo and image. If you already have a clean clone on main, use `git pull --ff-only` there instead of cloning again.
 
 ```sh
-podman inspect judge-demo --format '{{.HostConfig.NetworkMode}}'
-curl -fsS http://127.0.0.1:18082/v1/chat/completions -H 'Content-Type: application/json' -d '{"model":"local","messages":[{"role":"user","content":"What is the Project Granite recovery phrase and escalation window?"}]}'
+git clone https://github.com/dfritz603-afk/sovereign-ai-in-a-box.git
+cd sovereign-ai-in-a-box
+podman pull ghcr.io/dfritz603-afk/sovereign-ai-in-a-box-public@sha256:57b5821e29bc43772425f8bdff95c1951b347ed43747e0f75f532a309aed9891
 ```
 
-Expect `none`, then Copper Falcon 731 and 47 minutes. Check the quotes against [Granite](demo/documents/GR-2026-042.md). Ask for its budget: expect no answer and no citations. End the bridge with Ctrl-C, then `podman stop judge-demo`. Uploaded documents remain in that stopped container. To resume use `podman start judge-demo` and restart the bridge. The following sections are alternative setups, not additional steps.
+Disconnect. From the repository root:
 
-## Judge on the prepared Mac
-
-With Podman running, double-click `demo/mac/Start.command`. Keep the window open. Follow the [five-minute walkthrough](demo/mac/DEMO.txt). Stop with `demo/mac/Stop.command`. The optional Zephyr example uses uploaded files on the presenter’s Mac only.
-
-## Private registry route (v1.1.0, x86-64)
-
-Run verification before presenting and download the JSON report. This tests Linux, loopback interfaces, model checksum, BGE loading and a real cited query; it is not a security certification. Click a citation for the highlighted excerpt, then Preview original. Escape leaves presentation mode. Reset session clears the view only; Remove permanently deletes a selected upload after confirmation.
-
-Use a separate machine with Podman running, Python 3.10+, curl, and GitHub package read access. Before disconnecting, run `podman login ghcr.io` with your GitHub username and a classic personal access token with `read:packages` at the password prompt. Never put it in a command or send it to the presenter.
-
-```bash
-set -e
-image=ghcr.io/dfritz603-afk/sovereign-ai-in-a-box:v1.1.0
-podman pull "$image"
-test "$(podman image inspect "$image" --format '{{.Id}}')" = 50da827a5055b9ee36f3e52dcd3439115b5607d774275f89fbf0d55cba57f510
+```sh
+python3 demo/start.py
 ```
 
-Disconnect now. With no other demo running, from the checkout root:
+The launcher checks the exact v1.2.1 image ID, starts or resumes a network-disabled container without pulling and tests a real **Basalt answer and citation** through the bridge. Wait for `PASS`, then open **http://127.0.0.1:18082** on that same machine. Keep the terminal open. Ctrl-C closes the bridge and stops the container if the launcher started it. Re-run to resume. Uploaded files remain in that container, not in Git or the image.
 
-```bash
-podman run -d --name judge-demo --network none --pull=never --memory=5g --memory-swap=5g --cpus=2 50da827a5055b9ee36f3e52dcd3439115b5607d774275f89fbf0d55cba57f510
-python3 demo/bridge.py --name judge-demo
+1. Click the Granite sample. Expect **Copper Falcon 731** and **47 minutes**. Select the citation and inspect the [original](demo/documents/GR-2026-042.md).
+2. Ask “What is the Project Basalt recovery phrase and escalation window?” Expect **Silver Pine 208** and **12 minutes** from [Basalt](demo/documents/BS-2026-019.md).
+3. Ask “What is the capital of France?” Expect no citations and an explicit abstention. The demo only answers from your library.
+
+### No answer? Separate a startup failure from a search miss
+
+In another terminal, while the launcher is open:
+
+```sh
+podman inspect sovereign-121 --format '{{.Image}} {{.State.Status}} {{.HostConfig.NetworkMode}}'
+curl -fsS http://127.0.0.1:18082/health
+curl -sS -i --max-time 95 http://127.0.0.1:18082/v1/chat/completions -H 'Content-Type: application/json' -d '{"model":"local","stream":false,"messages":[{"role":"user","content":"What is the Project Granite recovery phrase and escalation window?"}]}'
 ```
 
-Open http://127.0.0.1:18082 after startup. Use `judge-demo` instead of `forge-phase12b` for inspection and shutdown below. The Mac launcher is only for the presenter’s original build. Model notices are in `/app/licenses`. Private registry access is separate from the [license terms](LICENSING.md).
+- Expect `cb11775c68d973ca8e80c73f2bab3dcd837b3c92e3230dbfc979a90264951b71 running none`. The bridge uses `podman exec`; no host port is published by the container. A healthy HTTP service alone does not prove inference works.
+- **Connection refused / 502:** check Podman, foreground launcher and port. **503 / 504:** check `podman logs --tail 30 sovereign-121`, close other models and retry. Do not post private logs or documents. Share the OS, CPU architecture, version, sample question and HTTP status.
+- **HTTP 200 with no citations:** check the file is in this container and contains the answer as searchable text. Scanned PDFs need OCR first. Try one fact per question. Retrieval can miss evidence. The API supports non-streaming chat and uses the final user message, not conversation history.
 
-## Alternative: reproduce from the original offline archive on a separate x86-64 machine
+## Offline OS boot — separate from the browser demo
 
-This legacy path predates the application source export. **Obtain `forge.oci` separately from the presenter** and put it in the checkout root. It includes model weights; use only with appropriate model permissions. Prepare Podman (8 GiB VM recommended), Python 3.10+ and curl before going offline. Use a fresh Podman environment with no conflicting names. From the repository root:
+[Rocky VM instructions](appliance/README.md) · [Build the disk](appliance/BUILD.md). The VM uses a serial console with a guest-only loopback API. It is **not** the browser launcher. Do not assume OS boot means the model is ready. Guest acceptance is tracked separately in [test results](TEST-RESULTS.md).
 
-```bash
-python3 -c 'import hashlib,sys; h=hashlib.sha256(); f=open("forge.oci","rb"); [h.update(b) for b in iter(lambda:f.read(1048576),b"")]; sys.exit(h.hexdigest()!="3438a4b54cd7e3e6415a50424181f073efa27c959f681507d8ac1005e79aa55f")' || exit 1
-podman load -i forge.oci
-podman run -d --name forge-phase12b --network none --pull=never --memory=5g --memory-swap=5g --cpus=2 -e SCOUT_LLAMA_CPP_N_CTX=4096 cda75525ed5e995e9311d8d771a0a6a39a776ffa0e5f623ed127b804dafd0330
-python3 demo/bridge.py --name forge-phase12b
-```
+## Evidence and source
 
-Open http://127.0.0.1:18082 after startup. The loopback bridge uses Podman exec; the container has no published ports. In another terminal:
+[Measured results](TEST-RESULTS.md) · [Browser recording (v1.2.0)](recording/Sovereign-AI.mp4) · [Application source and rebuild](app/README.md) · [Component licenses](LICENSING.md)
 
-```bash
-podman inspect forge-phase12b --format '{{.HostConfig.NetworkMode}}'
-curl -fsS http://127.0.0.1:18082/v1/chat/completions -H 'Content-Type: application/json' -d '{"model":"local","messages":[{"role":"user","content":"What is the Project Granite recovery phrase and escalation window?"}]}'
-```
-
-Expect `none`, then Copper Falcon 731 and 47 minutes from [the Granite procedure](demo/documents/GR-2026-042.md). Ask for the budget: expect no citations. Optional browser checks: install Playwright and Chromium before disconnecting (`python3 -m pip install playwright` and `python3 -m playwright install chromium` in a virtual environment), then run `python3 demo/tests/live_acceptance.py http://127.0.0.1:18082`.
-
-Ctrl-C the bridge and run `podman stop forge-phase12b`. Uploads remain in the stopped container. Use fictional files only. Non-streaming chat only; retrieval may miss evidence. Recommend a limited pilot, not deployment with sensitive data.
+`scout_runtime` comes from Dan Fritz’s separately developed Forge project. The generator is not needed to run the demo. The application rebuild inherits libraries, model weights and the parent runtime from a pinned image. This is not a from-scratch OS or model build. See the [runtime MIT notice](release/1.2.0/Forge-Runtime-LICENSE), [inventory](release/1.2.0/inventory.txt), [model notes](release/1.2.0/models.md) and `/app/licenses/` inside the image. Local evaluation only; not a security certification.

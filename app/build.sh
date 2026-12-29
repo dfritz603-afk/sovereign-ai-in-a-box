@@ -5,7 +5,7 @@ cd "$(dirname "$0")"
 image=localhost/sovereign-source:offline-review
 podman build --network none --pull=never --platform linux/amd64 \
   --unsetlabel org.opencontainers.image.licenses --unsetlabel license \
-  --label org.opencontainers.image.version=1.2.0-source-review \
+  --label org.opencontainers.image.version=1.2.1 \
   --label 'io.sovereign.notices=/app/licenses/' -t "$image" .
 podman image inspect "$image" --format '{{json .Config.Labels}}' | python3 -c '
 import json, sys
