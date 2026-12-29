@@ -1,4 +1,8 @@
-# Record the local walkthrough
+# Local walkthroughs
+
+[Qwen browser demo (MP4)](Qwen-local.mp4) · 59.72 seconds, 1280 × 720. Recorded from the portable build at `6ff2fcd` on an Intel Mac using the browser workflow below with Qwen identity and verification checks. This is not a VM boot or Apple silicon recording. `Sovereign-AI.mp4` is the earlier v1.2.0 Llama demo.
+
+## Recording workflow
 
 On the prepared Mac, with the demo already available at `http://127.0.0.1:18082` and only the two example Markdown files in the library, run `python3 recording/record.py` from the project root. Requires Python Playwright with Chromium and its video support, Pillow, macOS Arial Bold, and FFmpeg with libx264. The script neither starts nor stops the demo.
 

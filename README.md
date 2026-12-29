@@ -1,5 +1,9 @@
 # Sovereign AI in a Box
 
+**[Download the 60-second Qwen demo (MP4)](https://raw.githubusercontent.com/dfritz603-afk/sovereign-ai-in-a-box/main/recording/Qwen-local.mp4)** · [Offline Rocky boot evidence](evidence/qwen-rc3/guest.json)
+
+The video shows the portable container on an Intel Mac: local verification, a cited answer, the highlighted original document and a question the documents cannot answer. Long waits are shortened. The separate VM boot is not shown.
+
 **New MacBook Pro (M-series)? [Start with the Apple silicon guide](portable/README.md).** This preview builds Qwen locally for ARM64 in a Rocky Linux container. It still needs an end-to-end test on an M-series Mac. Do not pull the x86 image below or use the old `demo/mac` scripts on Apple silicon.
 
 **Hackathon candidate: Qwen3-4B-Instruct-2507.** [Prepared-machine walkthrough](JUDGE.md) · [Build and benchmark](benchmark/README.md) · [Offline Rocky boot evidence](evidence/qwen-rc3/guest.json). The model and virtual disk are not included in this checkout. The public image below is the earlier Llama release, not Qwen.
