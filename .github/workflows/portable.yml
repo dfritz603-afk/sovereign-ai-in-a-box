@@ -1,0 +1,38 @@
+name: Rocky ARM64 smoke test
+on:
+  workflow_dispatch:
+  push:
+    branches: [dev/native-mac]
+    paths: ['portable/**', '.github/workflows/portable.yml']
+permissions:
+  contents: read
+jobs:
+  offline:
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Check Linux ARM64 and setup dependencies
+        run: |
+          test "$(uname -m)" = aarch64
+          if ! command -v podman; then sudo apt-get update && sudo apt-get install -y podman; fi
+          podman --version
+          df -h .
+          python3 -B -m unittest discover -s portable
+          python3 portable/run.py check
+      - name: Build from upstream sources
+        run: python3 portable/run.py setup
+      - name: Verify cited inference and restart
+        run: |
+          image=$(< ~/.cache/sai-local/arm64.id)
+          test "$(podman image inspect "$image" --format '{{.Architecture}}')" = arm64
+          python3 -B demo/tests/measure.py "$image"
+      - name: Rehearse twice through the judge launcher
+        run: |
+          python3 -m venv "$RUNNER_TEMP/pw"
+          source "$RUNNER_TEMP/pw/bin/activate"
+          python -m pip install playwright
+          python -m playwright install --with-deps chromium
+          python -B benchmark/rehearse.py "$(< ~/.cache/sai-local/arm64.id)" --portable

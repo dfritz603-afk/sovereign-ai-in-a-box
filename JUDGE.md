@@ -1,5 +1,7 @@
 # Offline judging card · Qwen RC3
 
+**On a different laptop:** For M-series Macs use the [Apple silicon preview](portable/README.md) for setup and launch, then use the three questions below. For an x86 RC3 rebuild follow [the build steps](benchmark/README.md). The ID below is only for the original presenter machine. The prebuilt Llama fallback and VM instructions are x86-only.
+
 **Local candidate:** Qwen3-4B-Instruct-2507 Q4_K_M. **Public v1.2.1:** Llama 3.2 3B, not Qwen.
 
 On the prepared x86-64 machine, disconnect from the network. Keep Podman running and port 18082 free. Use only the bundled fictional documents.

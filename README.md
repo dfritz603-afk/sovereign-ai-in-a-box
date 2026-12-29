@@ -1,5 +1,7 @@
 # Sovereign AI in a Box
 
+**New MacBook Pro (M-series)? [Start with the Apple silicon guide](portable/README.md).** This preview builds Qwen locally for ARM64 in a Rocky Linux container. It still needs an end-to-end test on an M-series Mac. Do not pull the x86 image below or use the old `demo/mac` scripts on Apple silicon.
+
 **Hackathon candidate: Qwen3-4B-Instruct-2507.** [Prepared-machine walkthrough](JUDGE.md) · [Build and benchmark](benchmark/README.md) · [Offline Rocky boot evidence](evidence/qwen-rc3/guest.json). The model and virtual disk are not included in this checkout. The public image below is the earlier Llama release, not Qwen.
 
 ## Public fallback · v1.2.1
@@ -8,7 +10,7 @@ Rocky Linux 9 · Built with Llama 3.2 and BGE Small · Linux x86-64
 
 Ask a question about a local document, check the highlighted quote, then ask for something the document doesn't say. The local model selects passages, not free-form answers. It does not browse the internet or act as a general chatbot.
 
-## Start here — browser and API
+## x86-64 only — prebuilt Llama browser and API
 
 Use an x86-64 machine with Podman running (8 GiB available to the Podman VM recommended), Python 3.10+ and a free port 18082. Allow 5 GiB for this container. ARM emulation is not validated. Use only fictional documents. The prepared-Mac scripts in `demo/mac` target an older private setup; **do not use those scripts for this release**.
 

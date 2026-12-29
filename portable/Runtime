@@ -1,0 +1,6 @@
+ARG ROCKY
+FROM ${ROCKY}
+RUN dnf -y --setopt=install_weak_deps=False install python3.12 python3.12-pip python3.12-devel gcc-c++ make libgomp && dnf clean all
+ENV CMAKE_BUILD_PARALLEL_LEVEL=3 CMAKE_ARGS="-DGGML_NATIVE=ON -DGGML_OPENMP=ON -DGGML_CCACHE=OFF"
+RUN python3.12 -m pip install --no-cache-dir --only-binary=:all: numpy==2.5.5 onnxruntime==1.23.2 tokenizers==0.22.2 pypdf==6.12.1
+RUN python3.12 -m pip install --no-cache-dir 'https://files.pythonhosted.org/packages/source/l/llama-cpp-python/llama_cpp_python-0.3.38.tar.gz#sha256=0570c9736b5e2a239b651da18687238eeba7fc2369dcdfd8cbb009dc1321e23f' && python3.12 -c 'import llama_cpp,onnxruntime,tokenizers,pypdf'

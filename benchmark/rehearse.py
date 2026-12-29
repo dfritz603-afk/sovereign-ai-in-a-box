@@ -10,9 +10,10 @@ import time
 ROOT = Path(__file__).resolve().parents[1]
 
 
-def rehearse(image):
+def rehearse(image, portable=False):
     lines = queue.Queue()
-    cmd = [sys.executable, '-B', 'demo/start_candidate.py', image]
+    target = ['portable/run.py', 'start'] if portable else ['demo/start_candidate.py', image]
+    cmd = [sys.executable, '-B', *target]
     with subprocess.Popen(cmd, cwd=ROOT, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True) as proc:
         def drain():
             for line in proc.stdout:
@@ -43,4 +44,4 @@ def rehearse(image):
 
 if __name__ == '__main__':
     for _ in range(2):
-        rehearse(sys.argv[1])
+        rehearse(sys.argv[1], portable='--portable' in sys.argv[2:])
