@@ -1,5 +1,30 @@
 # Container acceptance — 29 December 2026
 
+## Local candidate — passed
+
+[Raw candidate results](evidence/candidate.json). The revised selector asks the local Llama model to decide whether a passage answers every part of the question. Retrieval can join adjacent sentences in a paragraph and prefers complete lexical matches over approximate matches. Distinct approved full matches still surface potential conflicts. This is a heuristic, not general entity resolution.
+
+| Step | Seconds | Outcome |
+|---|---:|---|
+| Container creation through first verified citation | 11.078 | Includes startup, checks and Granite |
+| Creation to health | 3.102 | Loopback only |
+| Granite request | 7.508 | Both facts and exact quote |
+| Basalt request | 3.056 | Both facts and exact quote |
+| Unsupported question | 0.811 | Abstained without citations |
+| In-app verification | 7.473 | All five checks passed |
+| Marigold upload | 0.183 | Fictional two-sentence document |
+| Marigold request | 2.836 | Both facts in a single verbatim passage |
+| Container restart to health | 2.833 | Original upload bytes verified separately |
+| Marigold after restart | 7.110 | Both facts cited again |
+
+One measured run, same host and limits as below. Two additional consecutive `live_acceptance.py` runs against the candidate passed Granite, Basalt and unsupported queries over both HTTP and Chromium, including highlighted citation checks. This is not a VM boot result. The recording shows the older public image.
+
+Local `sovereign-candidate.oci` SHA-256: `374e68a30e6236d0d51ff630b5bc62e9c5253fc85206552f0ad62e2814618343`.
+
+Corrected Rocky disk `sovereign-local-app.qcow2` SHA-256: `b8a912a16b17be2f47b3e7334e063b2a21ff34e93a38e04176ac2ab52ef652da`. Disk structure, output checksum and all seven staged app file hashes passed. **Guest boot not tested.**
+
+## Historical baseline (commit c675af6)
+
 **Baseline: failed.** The browser recording shows a successful Granite example and an unsupported budget question, not a clean regression run. A previous recording attempt failed verification. An initial automated run stopped at Basalt; the following complete runs retain all answer failures.
 
 Intel Core i9-9980HK Mac, 32 GiB host, Podman 5.8.0 (8 GiB Linux VM already running). Fresh unprivileged containers, two CPU equivalents and 5 GiB memory each, no mounts, no pull, `--network none`; only `lo` observed. Llama 3.2 3B Instruct Q4_K_M. No claim of host disconnection. Each column is one run; wall seconds include Podman exec and curl, not browser rendering. Health is not model readiness or OS boot. Ingest measures file submission, not indexing; documents are searched at query time.

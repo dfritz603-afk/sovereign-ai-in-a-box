@@ -23,15 +23,16 @@ def measure(image):
               '--memory-swap=5g', '--cpus=2', image_id)
 
     def api(path, payload=None):
-        flags = ['-H', 'Content-Type: application/json', '--data-binary', '@-'] if payload else []
+        flags = ['-H', 'Content-Type: application/json', '--data-binary', '@-'] if payload is not None else []
         return json.loads(pod('exec', '-i', cid, 'curl', '-fsS', '--max-time', '85',
                               *flags, 'http://127.0.0.1:8080' + path,
-                              body=json.dumps(payload) if payload else ''))
+                              body=json.dumps(payload) if payload is not None else ''))
 
     def ready(label, since):
         while True:
             try:
-                api('/health')
+                if api('/health').get('status') != 'ok':
+                    raise RuntimeError('Unexpected health response')
                 result['timings_s'][label] = round(time.monotonic() - since, 3)
                 return
             except subprocess.CalledProcessError:
@@ -64,12 +65,17 @@ def measure(image):
         for case in ('Granite', 'Basalt'):
             try:
                 check(ask(case, f'What is the Project {case} recovery phrase and escalation window?'), CASES[case])
+                if case == 'Granite':
+                    result['timings_s']['create_to_first_verified_answer'] = round(time.monotonic() - start, 3)
             except ValueError as exc:
                 result['failures'][case] = str(exc)
         try:
             check(ask('unsupported', 'What is the capital of France?'), None)
         except ValueError as exc:
             result['failures']['unsupported'] = str(exc)
+        checks = timed('verification', '/verify', {})['checks']
+        if {c['name'] for c in checks} != {'OS', 'Network interfaces', 'GGUF SHA-256', 'Semantic readiness', 'Granite chat and citation'} or any(c['status'] != 'pass' for c in checks):
+            result['failures']['verification'] = 'Not all five checks passed'
         source = 'Project Marigold recovery phrase is Amber Finch 862. The escalation window is 36 minutes.'
         name = 'Marigold.md'
         timed('ingest', '/documents', {'name': name, 'data_base64': base64.b64encode(source.encode()).decode()})
@@ -79,6 +85,9 @@ def measure(image):
                 before = time.monotonic()
                 pod('start', cid)
                 ready('restart_to_health', before)
+                preview = timed('persisted_bytes', '/preview', {'name': name})
+                if preview['name'] != name or base64.b64decode(preview['data_base64'], validate=True) != source.encode():
+                    result['failures']['persisted_bytes'] = 'Uploaded bytes changed after restart'
             data = ask(phase, 'What is the Project Marigold recovery phrase and escalation window?')
             answer = data['choices'][0]['message']['content']
             cites = data['citations']

@@ -4,6 +4,8 @@ Local evaluation only. Use the model and runtime only under the applicable terms
 
 ## Boot an independent working copy
 
+For the corrected candidate use `sovereign-local-app.qcow2` instead of `sovereign.qcow2`. See [build modes and checksums](BUILD.md). For automated acceptance on a machine with QEMU, run `python3 appliance/accept.py "$HOME/Documents/Sovereign-AI-Deliverables/sovereign-local-app.qcow2"` from the repo. It uses software emulation with 5 GiB RAM, no NIC and a temporary snapshot spanning two boots. Preserve the timestamped serial transcript. The parser unit tests simulate the console and do not count as VM acceptance.
+
 Use an Intel Mac with QEMU installed and enough RAM for an 8 GiB VM. Disconnect before testing. From a terminal:
 
 ```sh

@@ -36,6 +36,55 @@ def _pages(path):
             return
 
 
+def _passages(text, required):
+    """Yield individual chunks and minimal, paragraph-local supporting windows."""
+    pending = []
+    for match in re.finditer(r'\S.*?(?=[.!?](?:\s|$)|\n|$)[.!?]?', text):
+        start, end = match.span()
+        if end - start > 360:
+            pending.clear()
+            for left in range(start, end, 240):
+                right = min(left + 360, end)
+                yield left, right, list(_terms(text[left:right])), False
+            continue
+
+        words = list(_terms(match.group()))
+        yield start, end, words, False
+        support = required.intersection(words)
+        if not support or support == required:
+            pending.clear()
+            continue
+        if pending and re.search(r'\n\s*\n', text[pending[-1][1]:start]):
+            pending.clear()
+
+        # A continuation should lead with a queried subject or attribute,
+        # not introduce a new name. Reject a repeated label with a new name
+        # even when it occurs after the attribute ("... for Team B").
+        topic = words[1:] if words[0] in {'its', 'their'} else words
+        subjects = re.findall(r'\b[Ff]or\s+([A-Z]\w*)', match.group())
+        if (not topic or topic[0] not in required or
+                any(required.isdisjoint(_terms(name)) for name in subjects)):
+            pending.clear()
+            continue
+        if pending:
+            prior = pending[0][2]
+            if len(prior) > 1 and any(
+                    a == prior[0] and b != prior[1] and {b, prior[1]} - required
+                    for a, b in zip(topic, topic[1:])):
+                pending.clear()
+        pending.append((start, end, topic, support))
+        covered = set()
+        for left, _, _, terms in reversed(pending):
+            if end - left > 360 or not terms - covered:
+                break
+            covered.update(terms)
+            if covered == required:
+                yield left, end, list(_terms(text[left:end])), True
+                break
+        while pending and end - pending[0][0] > 360:
+            pending.pop(0)
+
+
 def retrieve(root: Path, question: str, limit=3) -> list[dict]:
     """Rank lexical evidence, semantic matches, then query-only headings."""
     query = list(_terms(question))
@@ -53,24 +102,23 @@ def retrieve(root: Path, question: str, limit=3) -> list[dict]:
         if path.is_symlink() or not path.is_file():
             continue
         for page, text in enumerate(_pages(path), 1):
-            for match in re.finditer(r'\S.*?(?=[.!?](?:\s|$)|\n|$)[.!?]?', text):
-                start, end = match.span()
-                for left in range(start, end, 240):
-                    right = min(left + 360, end)
-                    quote = text[left:right].strip()
-                    words = list(_terms(quote))
-                    hit = dict(file=path.relative_to(root).as_posix(), page=page,
-                               quote=quote, context=text[max(0, left-240):right+240],
-                               span=(left, right))
-                    if not required.issubset(words):
-                        if (directory and len(words) >= 3
-                                and len(required) >= 2 and anchors.issubset(words)):
-                            candidates.append(hit)
-                        continue
-                    exact = phrase in ' ' + ' '.join(words) + ' '
-                    tier = 0 if words == query else 2
-                    hits.append(((tier, exact, -len(words)), hit))
-    if candidates:
+            for left, right, words, joined in _passages(text, required):
+                quote = text[left:right].strip()
+                hit = dict(file=path.relative_to(root).as_posix(), page=page,
+                           quote=quote, context=text[max(0, left-240):right+240],
+                           span=(left, right))
+                if not required.issubset(words):
+                    if (directory and len(words) >= 3
+                            and len(required) >= 2 and anchors.issubset(words)):
+                        candidates.append(hit)
+                    continue
+                exact = phrase in ' ' + ' '.join(words) + ' '
+                tier = 0 if words == query else (2 if joined else 3)
+                hits.append(((tier, exact, -len(words)), hit))
+    if any(rank[0] >= 2 for rank, _ in hits):
+        # Headings and approximate matches can contradict complete evidence.
+        hits = [(rank, hit) for rank, hit in hits if rank[0] >= 2]
+    elif candidates:
         from .semantic import fallback
 
         hits.extend(((1,), hit) for hit in fallback(directory, question, candidates, len(candidates)))

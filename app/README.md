@@ -1,5 +1,7 @@
 # Rebuild the Sovereign application
 
+**Revision note:** The export described below is at `c675af6`. The local candidate changes `retrieval.py` and `server.py` to fix missed citations and incomplete answers. Compare the baseline with `git diff c675af6 -- app/sovereign`. The public-image baseline check is expected to report those two differences on the candidate, not on the original export.
+
 `sovereign/` is the complete application directory copied with `podman cp` from a stopped container created from the public v1.2.0 image, ID `ff54a8daaee6bbf8a4e3742f5d36d836ade10690b55b6d25f4c9f6e8860e00ab`, at `/app/fresh/test_agent/_vendored/scout_runtime/sovereign`. The package contains `__init__.py`, document handling (`documents.py`), lexical and semantic retrieval (`retrieval.py`, `semantic.py`), the HTTP API and evidence selection (`server.py`), the UI (`index.html`) and runtime checks (`verification.py`). All seven files matched the original by SHA-256.
 
 This builds the **application layer**, not the appliance from scratch. The pinned public Linux/amd64 image supplies Python, the parent runtime and inference provider, native libraries, models, sample documents and notices. No private builder, provider source or model weights were exported here. The resulting image still contains the base layers, including weights; see [model notes](../release/1.2.0/models.md), [inventory](../release/1.2.0/inventory.txt) and `/app/licenses` in the image. The build replaces the entire package at the existing import path and restores user `agent`, retaining the default server command. It does not promise an identical image ID.
@@ -19,8 +21,7 @@ set -e
 base=ghcr.io/dfritz603-afk/sovereign-ai-in-a-box-public@sha256:6a01a6caf7d5b7b805a672da389188e7056ce431e9adec2bc80d5bf5e0c9dda3
 podman pull --platform linux/amd64 "$base"
 test "$(podman image inspect "$base" --format '{{.Id}}')" = ff54a8daaee6bbf8a4e3742f5d36d836ade10690b55b6d25f4c9f6e8860e00ab
-# Baseline only: run before editing. Differences after edits are expected.
-python3 -B app/check_image.py "$base"
+# Only in a separate checkout of c675af6: python3 -B app/check_image.py "$base"
 ```
 
 Edit `app/sovereign/`, then build and check offline:

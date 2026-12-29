@@ -4,7 +4,7 @@ CIQ hackathon · Rocky Linux 9 · Built with Llama 3.2 and BGE Small
 
 Ask a question offline, inspect the exact passage that supports the answer, then ask something the documents cannot answer. The model selects evidence; the service returns verbatim quotes.
 
-[Measured acceptance results](TEST-RESULTS.md) — read before presenting. The published image missed Basalt and an adjacent-sentence fact in the offline tests.
+[Measured acceptance results](TEST-RESULTS.md) — the local rebuild passed Basalt and multi-sentence Marigold where the older public image failed. To demonstrate the fixes, follow [the source rebuild](app/README.md), then use `localhost/sovereign-source:offline-review` instead of `"$id"` in the `podman run` command below. Do not run two copies at once.
 
 ## Pick a demo
 
