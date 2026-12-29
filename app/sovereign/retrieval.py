@@ -103,7 +103,11 @@ def _scoped(text, chunks, subject, required, multipart):
     label, name = subject
     named = re.compile(rf'\b(?i:{re.escape(label)})\s+([A-Z]\w*)\b')
     attributes = required.difference(_terms(f'{label} {name}'))
+    # A named sentence opens the evidence window; start=None keeps it inactive.
     start = None
+    end = 0
+    covered = set()
+    heading = False
     for left, right, words in chunks:
         sentence = text[left:right]
         names = named.findall(sentence)

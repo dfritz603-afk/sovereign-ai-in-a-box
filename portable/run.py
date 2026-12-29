@@ -38,7 +38,7 @@ def preflight():
         raise RuntimeError('Install Python 3.9+ and Podman first. See portable/README.md.')
     info = subprocess.check_output(['podman', 'info', '--format', '{{.Host.Arch}} {{.Host.MemTotal}} {{.Host.CPUs}}'], text=True, timeout=45)
     arch = check_host(*info.split())
-    print('Podman:', arch, '· native Linux CPU build', flush=True)
+    print('Podman:', arch, '· Linux CPU runtime', flush=True)
     with socket.socket() as s:
         s.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
         s.bind(('127.0.0.1', 18082))

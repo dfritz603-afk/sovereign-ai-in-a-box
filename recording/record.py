@@ -127,7 +127,8 @@ def render():
     length = take['end'] - trim - .45 - sum(b-a for a,b in cuts)
     keep = '*'.join(f'not(between(t,{a},{b}))' for a,b in cuts) or '1'
     assert 0 < length < 119
-    font = lambda size: ImageFont.truetype('/System/Library/Fonts/Supplemental/Arial Bold.ttf', size)
+    def font(size):
+        return ImageFont.truetype('/System/Library/Fonts/Supplemental/Arial Bold.ttf', size)
     args = ['ffmpeg','-hide_banner','-loglevel','error','-y','-i',str(HERE / take['video'])]
     filters = ['[0:v]pad=1280:720:0:76:color=0x152c30[v0]']
     for i, (t, label) in enumerate(cues):

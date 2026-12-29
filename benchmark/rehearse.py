@@ -10,9 +10,14 @@ import time
 ROOT = Path(__file__).resolve().parents[1]
 
 
-def rehearse(image, portable=False):
+def rehearse(image, portable=False, *, release=False):
     lines = queue.Queue()
-    target = ['portable/run.py', 'start'] if portable else ['demo/start_candidate.py', image]
+    if release:
+        target = ['qwen.py', 'start']
+    elif portable:
+        target = ['portable/run.py', 'start']
+    else:
+        target = ['demo/start_candidate.py', image]
     cmd = [sys.executable, '-B', *target]
     with subprocess.Popen(cmd, cwd=ROOT, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True) as proc:
         def drain():
@@ -43,5 +48,13 @@ def rehearse(image, portable=False):
 
 
 if __name__ == '__main__':
+    import argparse
+
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('image', help='Full expected image ID')
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument('--portable', action='store_true')
+    mode.add_argument('--release', action='store_true')
+    args = parser.parse_args()
     for _ in range(2):
-        rehearse(sys.argv[1], portable='--portable' in sys.argv[2:])
+        rehearse(args.image, portable=args.portable, release=args.release)

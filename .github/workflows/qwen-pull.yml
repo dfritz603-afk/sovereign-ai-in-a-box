@@ -1,0 +1,44 @@
+name: Anonymous Qwen v1.3.0 pull and playback
+on:
+  push:
+    branches: [dev/qwen-docs, main]
+    paths: ['.github/workflows/qwen-pull.yml', 'qwen.py', 'test_qwen.py', 'demo/*.py', 'benchmark/rehearse.py']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  public-pull:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - runner: ubuntu-24.04-arm
+            arch: arm64
+            image: db4f9e67a7cc8e9cc2080a7dea3bb9f946725892ccaa0e5c825c5037d2f82853
+          - runner: ubuntu-24.04
+            arch: amd64
+            image: 16ff85390f1a422a14cfa4a75e04dbfe8e0dfdea0d1e9700add97fba12ed0f56
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Pull without registry credentials and verify image ID
+        run: |
+          if ! command -v podman; then sudo apt-get update && sudo apt-get install -y podman; fi
+          python3 -B -m unittest test_qwen
+          printf '%s\n' '{"auths":{}}' > "$RUNNER_TEMP/anonymous.json"
+          REGISTRY_AUTH_FILE="$RUNNER_TEMP/anonymous.json" python3 -B qwen.py pull
+          ref='${{ matrix.image }}'
+          test "$(podman image inspect "$ref" --format '{{.Architecture}}')" = '${{ matrix.arch }}'
+          test "$(podman image inspect "$ref" --format '{{.Id}}')" = '${{ matrix.image }}'
+      - name: Test real answers, refusals, uploads and restart
+        run: python3 -B demo/tests/measure.py '${{ matrix.image }}'
+      - name: Check the judge launcher and Chromium twice
+        run: |
+          python3 -m venv "$RUNNER_TEMP/pw"
+          source "$RUNNER_TEMP/pw/bin/activate"
+          python -m pip install playwright
+          python -m playwright install --with-deps chromium
+          python -B benchmark/rehearse.py '${{ matrix.image }}' --release
