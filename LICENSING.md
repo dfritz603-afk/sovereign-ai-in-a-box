@@ -1,4 +1,10 @@
-# Licensing and provenance — Built with Llama
+# Licensing and provenance
+
+## Qwen RC3 · local evaluation
+
+The build recipes use [Qwen3-4B-Instruct-2507](https://huggingface.co/Qwen/Qwen3-4B-Instruct-2507/tree/cdbee75f17c01a7cc42f958dc650907174af0554) and [Unsloth's Q4_K_M quantization](https://huggingface.co/unsloth/Qwen3-4B-Instruct-2507-GGUF/tree/a06e946bb6b655725eafa393f4a9745d460374c9). See the upstream [Apache 2.0 text](app/Qwen-LICENSE). The expected GGUF SHA-256 is `3605803b982cb64aead44f6c1b2ae36e3acdb41d8e46c8a94c6533bc4c67e597`. The recipes replace the Llama GGUF and retain base notices for provenance. No Qwen weights, OCI archives or guest disks are published here. Review all component, attribution, modification and source obligations separately before redistributing a built image. Model licensing does not cover the whole appliance.
+
+## Earlier releases · Built with Llama
 
 The public v1.2.0 appliance contains separately licensed components. This document records the notices shipped with that image. It does not grant new rights or assign a single license to the image, this repository, or the source exported under `app/`.
 

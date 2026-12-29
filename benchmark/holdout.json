@@ -1,0 +1,20 @@
+{
+  "uploads": {
+    "tern-ferry.txt": "Fictional sailing notice.\n\nThe Tern ferry departs from Maple Pier at 08:35 each morning.\n",
+    "petrel-ferry.md": "# Fictional passenger bulletin\n\nThe Petrel ferry carries a maximum of 64 passengers per crossing.\n",
+    "linden-orchard.txt": "Fictional harvest instructions.\n\nLinden Orchard volunteers collect picking baskets from the east shed and return them to the packing barn.\n",
+    "sorrel-orchard.md": "# Fictional field notes\n\nSorrel Orchard irrigates its plum trees every six days.\n"
+  },
+  "cases": [
+    {"id":"h01","q":"After a Project Granite drill, where should I log it and whose job is it to confirm closure?","file":"GR-2026-042.md","facts":["local incident ledger","shift lead"]},
+    {"id":"h02","q":"For the recovery drill in BS-2026-019, how much time does the Basalt team have to escalate?","file":"BS-2026-019.md","facts":["12 minutes"]},
+    {"id":"h03","q":"Where should I go to catch the Tern ferry and what time does it leave in the morning?","file":"tern-ferry.txt","facts":["Maple Pier","08:35"]},
+    {"id":"h04","q":"How many passengers can the Tern ferry take on a single crossing?","file":null,"facts":[]},
+    {"id":"h05","q":"I'm volunteering at Linden Orchard. Where do I pick up a basket and where do I drop it off afterward?","file":"linden-orchard.txt","facts":["east shed","packing barn"]},
+    {"id":"h06","q":"How much does an adult ticket cost on the Petrel ferry?","file":null,"facts":[]},
+    {"id":"h07","q":"How often are the plum trees at Sorrel Orchard watered?","file":"sorrel-orchard.md","facts":["every six days"]},
+    {"id":"h08","q":"Where do volunteers at Sorrel Orchard return their picking baskets?","file":null,"facts":[]},
+    {"id":"h09","q":"What's the largest number of people allowed to travel as passengers on one Petrel ferry trip?","file":"petrel-ferry.md","facts":["64 passengers"]},
+    {"id":"h10","q":"What is the minimum age to volunteer at Linden Orchard?","file":null,"facts":[]}
+  ]
+}

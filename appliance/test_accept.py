@@ -25,6 +25,19 @@ def answer(boot, quote=FACTS, text=FACTS):
 
 
 class Acceptance(unittest.TestCase):
+    def test_exact_model(self):
+        model = 'Qwen3-4B-Instruct-2507-Q4_K_M.gguf'
+        self.assertTrue(accept.healthy(OK.replace('local', model), model))
+        with self.assertRaisesRegex(ValueError, 'model'):
+            accept.healthy(OK, model)
+        with self.assertRaisesRegex(ValueError, 'model'):
+            accept.validate(answer(A), A, model)
+        frame = answer(A).replace('{"choices"', '{"model": "' + model + '", "choices"')
+        accept.validate(frame, A, model)
+        with self.assertRaisesRegex(ValueError, 'model'):
+            accept.validate(frame.replace(model, model + '.other'), A, model)
+        self.assertEqual(accept.boot_id(BANNER.replace('Built with Llama', 'Qwen') + A), A)
+
     def test_boot(self):
         self.assertEqual(accept.boot_id('kernel\r\n\x1bc' + BANNER + A + '\r\n'), A)
         self.assertEqual(accept.boot_id(BANNER + B + MARK + A, A), B)

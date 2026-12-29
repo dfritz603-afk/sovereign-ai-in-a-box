@@ -1,4 +1,12 @@
-# Offline x86-64 appliance · Built with Llama
+# Offline x86-64 appliance · Rocky Linux 9
+
+For the Qwen candidate, follow [the Qwen build mode](BUILD.md) and use `sovereign-qwen.qcow2` instead of the Llama filenames below. Run from the repo root:
+
+```sh
+python3 -B appliance/accept.py "$HOME/Documents/Sovereign-AI-Deliverables/sovereign-qwen.qcow2" --expect-model Qwen3-4B-Instruct-2507-Q4_K_M.gguf --timeout 3100
+```
+
+[Two offline boots passed](../evidence/qwen-rc3/guest.json) using QEMU software emulation inside an isolated Linux builder. Allow substantial time: our run took 1,513 seconds. Hardware-accelerated instructions below are alternatives, not measured results.
 
 Local evaluation only. Use the model and runtime only under the applicable terms; do not publish the disk. The disk contains the unpacked v1.2.0 OCI payload, including its licenses, on a writable ext4 partition. The original Rocky Linux 9 GenericCloud kernel and bootloader start systemd. The API runs as UID 10001 under `RootDirectory=/opt/sovereign`, not as a Podman daemon. No image download or package installation occurs at boot. Cloud-init, sshd and the ttyS0 login prompt are disabled. Keep the serial device private: anyone with console access can query the documents, view logs, reboot or power off. No shell login is provided.
 

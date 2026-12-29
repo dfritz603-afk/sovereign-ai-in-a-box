@@ -9,7 +9,10 @@ from datetime import datetime, timezone
 from http.client import HTTPConnection
 from pathlib import Path
 
-PIN = 'dde5aa3fc5ffc17176b5e8bdc82f587b24b2678c6c66101bf7da77af9f7ccdff'
+PINS = {
+    'llama-3.2-3b-instruct-q4_k_m.gguf': 'dde5aa3fc5ffc17176b5e8bdc82f587b24b2678c6c66101bf7da77af9f7ccdff',
+    'Qwen3-4B-Instruct-2507-Q4_K_M.gguf': '3605803b982cb64aead44f6c1b2ae36e3acdb41d8e46c8a94c6533bc4c67e597',
+}
 SOURCE = 'GR-2026-042.md'
 QUESTION = 'What is the Project Granite recovery phrase and escalation window?'
 
@@ -26,7 +29,7 @@ def _hash():
                 raise TimeoutError
             digest.update(block)
     value = digest.hexdigest()
-    return value == PIN, value
+    return value == PINS.get(path.name), value
 
 
 def _semantic():

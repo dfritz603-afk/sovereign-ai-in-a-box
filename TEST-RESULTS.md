@@ -1,5 +1,20 @@
 # Acceptance — 29 December 2026
 
+## Hackathon candidate · Qwen RC3
+
+Use the [judging card](JUDGE.md) for the prepared machine. The [head-to-head comparison](benchmark/README.md) separated model choice from subsequent retrieval fixes. No Qwen weights or disk are included in the repository.
+
+| Container suite | Correct | First chat | Warm median | Warm max |
+|---|---:|---:|---:|---:|
+| [Idle, original](evidence/qwen-rc3/idle/cases.json) | 16/16 | 7.35 s | 4.52 s | 8.28 s |
+| [Idle, additional](evidence/qwen-rc3/idle/holdout.json) | 10/10 | 11.20 s | 5.09 s | 7.70 s |
+| [Concurrent build, original](evidence/qwen-rc3/cases.json) | 16/16 | 10.31 s | 6.51 s | 11.15 s |
+| [Concurrent build, additional](evidence/qwen-rc3/holdout.json) | 10/10 | 19.37 s | 14.24 s | 22.29 s |
+
+Each run covers the same 17 answerable and nine unsupported cases across the two suites. First chat excludes boot and health checks. After one initial holdout miss and a retrieval correction, these are fixed regression sets. [Upload, restart and verification](evidence/qwen-rc3/measure.json) ran separately. Do not extrapolate from these fictional examples to arbitrary documents.
+
+**OS boot:** [Qwen serial evidence](evidence/qwen-rc3/guest.json) and [earlier Llama run](evidence/guest-121.json). On Qwen, QEMU software emulation with no NIC reached a verified Granite answer at 802.353 s, rebooted, showed the prior PASS marker and a different boot ID, answered again at 1508.035 s and powered off at 1513.101 s. The disk checksum and model file were verified during preparation. Guest acceptance checked the model name on both boots, not a runtime rehash inside the guest. The VM persisted the marker, not an uploaded document. Use the container for live interaction.
+
 ## Public container v1.2.1
 
 [Raw timings and responses](evidence/v1.2.1.json). Fresh container with no network, 2 CPUs / 5 GiB, same host as the baseline. An earlier pre-release under load failed an HTTP request during the Marigold test (curl exit 22; exact status was not retained). The release extends the 15-second per-passage timeout to a shared 70-second selection budget, reports HTTP errors in the UI, and checks a live Basalt citation on launch. This does not establish the cause on any other machine.

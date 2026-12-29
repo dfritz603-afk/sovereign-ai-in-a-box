@@ -85,6 +85,77 @@ def _passages(text, required):
             pending.pop(0)
 
 
+def _subject(question):
+    """Recognize an explicit label/name pair, not sentence-initial question words."""
+    # Ignore request verbs for subject detection only, not lexical scoring.
+    question = re.sub(r'^(?:please\s+)?(?:explain|describe|summari[sz]e|outline|show|'
+                      r'list|find|give|compare|review|define|detail|provide)\s+',
+                      '', question.lstrip(), flags=re.I)
+    for match in re.finditer(r'\b([A-Z]\w*)\s+(?=([A-Z]\w*)\b)', question):
+        label = match[1]
+        if label.casefold() not in _STOP:
+            return label, match[2]
+    return None
+
+
+def _scoped(text, chunks, subject, required, multipart):
+    """Extend evidence only while its named subject remains in scope."""
+    label, name = subject
+    named = re.compile(rf'\b(?i:{re.escape(label)})\s+([A-Z]\w*)\b')
+    attributes = required.difference(_terms(f'{label} {name}'))
+    start = None
+    for left, right, words in chunks:
+        sentence = text[left:right]
+        names = named.findall(sentence)
+        # An article can introduce another named entity, not just a role
+        # referring back to the heading. End scope even on an unmatched line.
+        introduced = re.match(r'(?i:the|a|an|this|that|these|those|each|all)\s+([A-Z]\w*)',
+                              sentence)
+        if names:
+            if any(other != name for other in names):
+                start = None
+                continue
+            yield left, right, words, False
+        elif (sentence.startswith('#') or (introduced and introduced[1] not in subject) or
+              any(other not in subject for other in re.findall(r'\b[Ff]or\s+([A-Z]\w*)', sentence))):
+            start = None
+            continue
+
+        support = attributes.intersection(words)
+        if start is not None and right - start <= 360:
+            boundary = re.search(r'\n\s*\n', text[end:left])
+            if boundary:
+                # A preceding paragraph can identify the document, not supply
+                # a missing half of a split answer across a topic break.
+                if covered and not heading:
+                    start = None
+                covered = set()
+            # A new proper name needs an explicit link back to the topic
+            # (e.g. a recipient signing for the same items).
+            if (not names and support and not covered & support
+                    and words[0] not in required and sentence[0].isupper()
+                    and not re.match(r'(?:The|Its|Their|It|They|A|An|This|These|All|Each|'
+                                     r'Enter|Record|Log|Submit|Send|Use|Keep|Store|Report|'
+                                     r'Contact|Follow|Check|See|Take|Place|Return)\b', sentence)):
+                start = None
+            if start is not None and support - covered:
+                if (not names or multipart) and (not covered or multipart):
+                    yield start, right, list(_terms(text[start:right])), True
+                covered.update(support)
+            elif not boundary and not support:
+                start = None
+        else:
+            start = None
+        if names:
+            start = left
+            covered = support
+            heading = sentence.startswith('#')
+        end = right
+
+
+_RECORD = re.compile(r'\b[a-z]{2,12}(?:-\d+)+\b', re.I)
+
+
 def retrieve(root: Path, question: str, limit=3) -> list[dict]:
     """Rank lexical evidence, semantic matches, then query-only headings."""
     query = list(_terms(question))
@@ -98,30 +169,81 @@ def retrieve(root: Path, question: str, limit=3) -> list[dict]:
     hits = []
     directory = os.getenv('SCOUT_BGE_DIR')
     candidates = []
+    subject = _subject(question)
+    records = set(_RECORD.findall(question.casefold()))
+    confirmed = False
+    multipart = bool(re.search(r'\band\b', question, re.I))
+    backups = []
     for path in sorted(root.rglob('*')):
         if path.is_symlink() or not path.is_file():
             continue
         for page, text in enumerate(_pages(path), 1):
-            for left, right, words, joined in _passages(text, required):
+            chunks = []
+
+            def evidence(left, right):
                 quote = text[left:right].strip()
-                hit = dict(file=path.relative_to(root).as_posix(), page=page,
-                           quote=quote, context=text[max(0, left-240):right+240],
-                           span=(left, right))
+                return dict(file=path.relative_to(root).as_posix(), page=page,
+                            quote=quote, context=text[max(0, left-240):right+240],
+                            span=(left, right))
+
+            for left, right, words, joined in _passages(text, required):
+                if records and set(_RECORD.findall(text[left:right].casefold())) != records:
+                    continue
+                if subject and not joined:
+                    chunks.append((left, right, words))
                 if not required.issubset(words):
-                    if (directory and len(words) >= 3
+                    if (directory and not confirmed and len(words) >= 3
                             and len(required) >= 2 and anchors.issubset(words)):
-                        candidates.append(hit)
+                        candidates.append(evidence(left, right))
                     continue
                 exact = phrase in ' ' + ' '.join(words) + ' '
                 tier = 0 if words == query else (2 if joined else 3)
-                hits.append(((tier, exact, -len(words)), hit))
+                hits.append(((tier, exact, -len(words)), evidence(left, right)))
+            # A short document number line can precede the body. Never
+            # detach it from the citation or span a second record number.
+            if len(records) == 1:
+                for block in re.finditer(r'(?m)^(?=([^\n]{1,120}\r?\n[ \t]*\r?\n[^\n]{1,240})(?:\n|$))', text):
+                    region = block.group(1)
+                    header, body = region.split('\n', 1)
+                    if (len(region) <= 360 and set(_RECORD.findall(header.casefold())) == records
+                            and not _RECORD.search(body) and anchors.issubset(_terms(region))
+                            and required.intersection(_terms(body))):
+                        hits.append(((1, 0), evidence(*block.span(1))))
+            if subject:
+                for left, right, words, joined in _scoped(text, chunks, subject, required, multipart):
+                    # Capitalization is only a hint. Keep ordinary semantic
+                    # candidates until a literal occurrence confirms scope,
+                    # even when that occurrence is just a short heading.
+                    if not confirmed:
+                        confirmed = True
+                        candidates.clear()
+                    if len(words) < 3 or not anchors.issubset(words):
+                        continue
+                    hit = evidence(left, right)
+                    if directory:
+                        candidates.append(hit)
+                    if directory or joined or not multipart:
+                        overlap = len(required.intersection(words))
+                        backups.append((overlap, joined, query[0] in words, hit))
     if any(rank[0] >= 2 for rank, _ in hits):
         # Headings and approximate matches can contradict complete evidence.
         hits = [(rank, hit) for rank, hit in hits if rank[0] >= 2]
-    elif candidates:
-        from .semantic import fallback
+    else:
+        matches = []
+        if candidates:
+            from .semantic import fallback
 
-        hits.extend(((1,), hit) for hit in fallback(directory, question, candidates, len(candidates)))
+            matches = fallback(directory, question, candidates, len(candidates))
+        if confirmed:
+            # Prefer fuller coverage to a high-scoring single clause. BGE
+            # breaks ties before falling back to shorter unscored quotes.
+            order = {id(hit): -i for i, hit in enumerate(matches)}
+            for overlap, joined, focus, hit in backups:
+                rank = (1, overlap, not joined, order.get(id(hit), -len(matches)),
+                        focus, -len(hit['quote']))
+                hits.append((rank, hit))
+        else:
+            hits.extend(((1,), hit) for hit in matches)
     hits.sort(key=lambda item: item[0], reverse=True)
     result = []
     selected = {}

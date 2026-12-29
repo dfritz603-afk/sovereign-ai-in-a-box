@@ -1,4 +1,8 @@
-# Sovereign AI in a Box · v1.2.1
+# Sovereign AI in a Box
+
+**Hackathon candidate: Qwen3-4B-Instruct-2507.** [Prepared-machine walkthrough](JUDGE.md) · [Build and benchmark](benchmark/README.md) · [Offline Rocky boot evidence](evidence/qwen-rc3/guest.json). The model and virtual disk are not included in this checkout. The public image below is the earlier Llama release, not Qwen.
+
+## Public fallback · v1.2.1
 
 Rocky Linux 9 · Built with Llama 3.2 and BGE Small · Linux x86-64
 

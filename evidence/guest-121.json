@@ -1,0 +1,105 @@
+{
+  "description": "Selected serial events and API responses, v1.2.1 QEMU software emulation, no NIC. Retained boot marker only; not a guest upload test.",
+  "transcript_sha256": "98c9535c56c2b6b0caa9f0da8f91bcd0c661c46b658888874b331e76764df915",
+  "disk_sha256": "3a0f3ddbf28b081b866d0aaacaafd1d6513942b445ae6ee45b312f7b2b6ec2a2",
+  "events": [
+    "[+162.169s] boot 1 console aace51a6-00a9-4483-938e-86d874b7d6d7",
+    "Interfaces: ['lo']",
+    "Interfaces: ['lo']",
+    "Interfaces: ['lo']",
+    "Interfaces: ['lo']",
+    "Interfaces: ['lo']",
+    "Interfaces: ['lo']",
+    "Interfaces: ['lo']",
+    "Interfaces: ['lo']",
+    "Interfaces: ['lo']",
+    "Interfaces: ['lo']",
+    "Interfaces: ['lo']",
+    "Interfaces: ['lo']",
+    "Interfaces: ['lo']",
+    "Interfaces: ['lo']",
+    "Interfaces: ['lo']",
+    "Interfaces: ['lo']",
+    "[+210.950s] healthy",
+    "[+210.950s] > test",
+    "Interfaces: ['lo']",
+    "SOVEREIGN PASS aace51a6-00a9-4483-938e-86d874b7d6d7",
+    "[+811.596s] verified aace51a6-00a9-4483-938e-86d874b7d6d7",
+    "[+811.596s] > reboot",
+    "Previous PASS boot: aace51a6-00a9-4483-938e-86d874b7d6d7",
+    "[+924.018s] boot 2 console e433df8f-4a03-4549-979a-7ff4e24cdd34",
+    "Interfaces: ['lo']",
+    "Interfaces: ['lo']",
+    "Interfaces: ['lo']",
+    "Interfaces: ['lo']",
+    "Interfaces: ['lo']",
+    "Interfaces: ['lo']",
+    "Interfaces: ['lo']",
+    "Interfaces: ['lo']",
+    "Interfaces: ['lo']",
+    "Interfaces: ['lo']",
+    "Interfaces: ['lo']",
+    "Interfaces: ['lo']",
+    "Interfaces: ['lo']",
+    "Interfaces: ['lo']",
+    "[+964.882s] healthy",
+    "[+964.882s] > test",
+    "Interfaces: ['lo']",
+    "SOVEREIGN PASS e433df8f-4a03-4549-979a-7ff4e24cdd34",
+    "[+1452.435s] verified e433df8f-4a03-4549-979a-7ff4e24cdd34",
+    "[+1452.435s] > poweroff",
+    "[+1457.095s] poweroff complete"
+  ],
+  "responses": [
+    {
+      "id": "chatcmpl-44380d6f4eef40429b02024797f309b3",
+      "object": "chat.completion",
+      "created": 1798574161,
+      "model": "llama-3.2-3b-instruct-q4_k_m.gguf",
+      "citations": [
+        {
+          "file": "GR-2026-042.md",
+          "page": 1,
+          "quote": "The Project Granite recovery phrase is Copper Falcon 731 and the escalation window is 47 minutes.",
+          "context": "# Project Granite | Recovery procedure\n\nFictional exercise document \u2022 GR-2026-042 \u2022 Revision 3\n\nThe Project Granite recovery phrase is Copper Falcon 731 and the escalation window is 47 minutes.\n\nRecord each exercise in the local incident ledger. The shift lead confirms closure.\n"
+        }
+      ],
+      "latency_ms": 600469,
+      "choices": [
+        {
+          "index": 0,
+          "finish_reason": "stop",
+          "message": {
+            "role": "assistant",
+            "content": "The Project Granite recovery phrase is Copper Falcon 731 and the escalation window is 47 minutes. [1]"
+          }
+        }
+      ]
+    },
+    {
+      "id": "chatcmpl-c10751061c764c71a3779a3f53932ea8",
+      "object": "chat.completion",
+      "created": 1798574802,
+      "model": "llama-3.2-3b-instruct-q4_k_m.gguf",
+      "citations": [
+        {
+          "file": "GR-2026-042.md",
+          "page": 1,
+          "quote": "The Project Granite recovery phrase is Copper Falcon 731 and the escalation window is 47 minutes.",
+          "context": "# Project Granite | Recovery procedure\n\nFictional exercise document \u2022 GR-2026-042 \u2022 Revision 3\n\nThe Project Granite recovery phrase is Copper Falcon 731 and the escalation window is 47 minutes.\n\nRecord each exercise in the local incident ledger. The shift lead confirms closure.\n"
+        }
+      ],
+      "latency_ms": 487401,
+      "choices": [
+        {
+          "index": 0,
+          "finish_reason": "stop",
+          "message": {
+            "role": "assistant",
+            "content": "The Project Granite recovery phrase is Copper Falcon 731 and the escalation window is 47 minutes. [1]"
+          }
+        }
+      ]
+    }
+  ]
+}

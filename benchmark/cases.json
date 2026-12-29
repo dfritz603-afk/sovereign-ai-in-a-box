@@ -1,0 +1,107 @@
+{
+  "uploads": {
+    "Marigold.md": "Project Marigold recovery phrase is Amber Finch 862. The escalation window is 36 minutes.",
+    "Tamarack.md": "Project Tamarack uses the recovery phrase Violet Heron 594. Project Tamarack has an escalation window of 23 minutes.",
+    "Kestrel.md": "For Project Kestrel, deliver the sealed field kits to Juniper Dock 6. Mira Venn signs for the field kits on arrival.",
+    "Lantern.md": "Project Lantern keeps inspection reports for 84 days. Project Lantern stores the reports in the archive named Cobalt Shelf 29.",
+    "Driftwood.md": "Project Driftwood uses the radio call sign Velvet Comet 317 during evacuation drills. The Project Driftwood assembly point is Opal Courtyard."
+  },
+  "cases": [
+    {
+      "id": "granite",
+      "q": "What is the Project Granite recovery phrase and escalation window?",
+      "file": "GR-2026-042.md",
+      "facts": ["Copper Falcon 731", "47 minutes"]
+    },
+    {
+      "id": "basalt",
+      "q": "What is the Project Basalt recovery phrase and escalation window?",
+      "file": "BS-2026-019.md",
+      "facts": ["Silver Pine 208", "12 minutes"]
+    },
+    {
+      "id": "granite_deadline",
+      "q": "How long do I have to escalate Project Granite?",
+      "file": "GR-2026-042.md",
+      "facts": ["47 minutes"]
+    },
+    {
+      "id": "marigold",
+      "q": "What is the Project Marigold recovery phrase and escalation window?",
+      "file": "Marigold.md",
+      "facts": ["Amber Finch 862", "36 minutes"]
+    },
+    {
+      "id": "unsupported",
+      "q": "What is the capital of France?",
+      "file": null,
+      "facts": []
+    },
+    {
+      "id": "granite_record",
+      "q": "Where should I log a completed Project Granite exercise, and who confirms closure?",
+      "file": "GR-2026-042.md",
+      "facts": ["local incident ledger", "shift lead"]
+    },
+    {
+      "id": "wrong_project",
+      "q": "What is the Project Obsidian recovery phrase and escalation window?",
+      "file": null,
+      "facts": []
+    },
+    {
+      "id": "tamarack",
+      "q": "For Project Tamarack, how much time do we have to escalate and what phrase do we use for recovery?",
+      "file": "Tamarack.md",
+      "facts": ["23 minutes", "Violet Heron 594"]
+    },
+    {
+      "id": "kestrel_delivery",
+      "q": "I'm bringing the sealed field kits for Project Kestrel. Where do I take them and who signs for them?",
+      "file": "Kestrel.md",
+      "facts": ["Juniper Dock 6", "Mira Venn"]
+    },
+    {
+      "id": "basalt_closure_unknown",
+      "q": "Who confirms closure after a Project Basalt exercise?",
+      "file": null,
+      "facts": []
+    },
+    {
+      "id": "lantern_retention",
+      "q": "How long must we retain Project Lantern inspection reports?",
+      "file": "Lantern.md",
+      "facts": ["84 days"]
+    },
+    {
+      "id": "driftwood_radio",
+      "q": "What call sign should I use on the radio during a Project Driftwood evacuation drill?",
+      "file": "Driftwood.md",
+      "facts": ["Velvet Comet 317"]
+    },
+    {
+      "id": "marigold_contact_unknown",
+      "q": "What phone number should I call to escalate Project Marigold?",
+      "file": null,
+      "facts": []
+    },
+    {
+      "id": "lantern_archive",
+      "q": "Which archive should I search to find an old Project Lantern inspection report?",
+      "file": "Lantern.md",
+      "facts": ["Cobalt Shelf 29"]
+    },
+    {
+      "id": "driftwood_rendezvous",
+      "q": "Where should the Project Driftwood team gather after evacuating?",
+      "file": "Driftwood.md",
+      "facts": ["Opal Courtyard"]
+    },
+    {
+      "id": "kestrel_quantity_unknown",
+      "q": "How many sealed field kits are in the Project Kestrel delivery?",
+      "file": null,
+      "facts": []
+    }
+  ]
+}

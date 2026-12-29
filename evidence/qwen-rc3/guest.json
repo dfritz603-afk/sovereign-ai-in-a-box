@@ -1,0 +1,116 @@
+{
+  "description": "Selected serial events and API responses, Qwen QEMU software emulation, no NIC. Retained boot marker only; not a guest upload test.",
+  "transcript_sha256": "f33599a50dd13a4451403951ac7ce2e580e9a8500a98a5f543d3e9b985067c8a",
+  "disk_sha256": "2e48ee34d9ab9c4074c873218e3d7835c8505be88f81b4dbe7d57c2fd915de3b",
+  "events": [
+    "[+92.941s] boot 1 console 34a48116-bca7-4c7f-859f-27dec8a79b77",
+    "Interfaces: ['lo']",
+    "Interfaces: ['lo']",
+    "Interfaces: ['lo']",
+    "Interfaces: ['lo']",
+    "Interfaces: ['lo']",
+    "Interfaces: ['lo']",
+    "Interfaces: ['lo']",
+    "Interfaces: ['lo']",
+    "Interfaces: ['lo']",
+    "Interfaces: ['lo']",
+    "Interfaces: ['lo']",
+    "Interfaces: ['lo']",
+    "Interfaces: ['lo']",
+    "Interfaces: ['lo']",
+    "Interfaces: ['lo']",
+    "Interfaces: ['lo']",
+    "Interfaces: ['lo']",
+    "Interfaces: ['lo']",
+    "Interfaces: ['lo']",
+    "Interfaces: ['lo']",
+    "[+153.184s] healthy",
+    "[+153.184s] > test",
+    "Interfaces: ['lo']",
+    "SOVEREIGN PASS 34a48116-bca7-4c7f-859f-27dec8a79b77",
+    "[+802.353s] verified 34a48116-bca7-4c7f-859f-27dec8a79b77",
+    "[+802.353s] > reboot",
+    "Previous PASS boot: 34a48116-bca7-4c7f-859f-27dec8a79b77",
+    "[+897.920s] boot 2 console f303b5d9-0b93-41dd-8efb-d37d66dd6848",
+    "Interfaces: ['lo']",
+    "Interfaces: ['lo']",
+    "Interfaces: ['lo']",
+    "Interfaces: ['lo']",
+    "Interfaces: ['lo']",
+    "Interfaces: ['lo']",
+    "Interfaces: ['lo']",
+    "Interfaces: ['lo']",
+    "Interfaces: ['lo']",
+    "Interfaces: ['lo']",
+    "Interfaces: ['lo']",
+    "Interfaces: ['lo']",
+    "Interfaces: ['lo']",
+    "Interfaces: ['lo']",
+    "Interfaces: ['lo']",
+    "Interfaces: ['lo']",
+    "Interfaces: ['lo']",
+    "Interfaces: ['lo']",
+    "Interfaces: ['lo']",
+    "Interfaces: ['lo']",
+    "Interfaces: ['lo']",
+    "[+961.327s] healthy",
+    "[+961.327s] > test",
+    "Interfaces: ['lo']",
+    "SOVEREIGN PASS f303b5d9-0b93-41dd-8efb-d37d66dd6848",
+    "[+1508.035s] verified f303b5d9-0b93-41dd-8efb-d37d66dd6848",
+    "[+1508.035s] > poweroff",
+    "[+1513.101s] poweroff complete"
+  ],
+  "responses": [
+    {
+      "id": "chatcmpl-920b9a8064ab49c2a9e19952d772ede8",
+      "object": "chat.completion",
+      "created": 1798577053,
+      "model": "Qwen3-4B-Instruct-2507-Q4_K_M.gguf",
+      "citations": [
+        {
+          "file": "GR-2026-042.md",
+          "page": 1,
+          "quote": "The Project Granite recovery phrase is Copper Falcon 731 and the escalation window is 47 minutes.",
+          "context": "# Project Granite | Recovery procedure\n\nFictional exercise document \u2022 GR-2026-042 \u2022 Revision 3\n\nThe Project Granite recovery phrase is Copper Falcon 731 and the escalation window is 47 minutes.\n\nRecord each exercise in the local incident ledger. The shift lead confirms closure.\n"
+        }
+      ],
+      "latency_ms": 648974,
+      "choices": [
+        {
+          "index": 0,
+          "finish_reason": "stop",
+          "message": {
+            "role": "assistant",
+            "content": "The Project Granite recovery phrase is Copper Falcon 731 and the escalation window is 47 minutes. [1]"
+          }
+        }
+      ]
+    },
+    {
+      "id": "chatcmpl-f660fec6faaf40f58a91f1259e39e7a3",
+      "object": "chat.completion",
+      "created": 1798577759,
+      "model": "Qwen3-4B-Instruct-2507-Q4_K_M.gguf",
+      "citations": [
+        {
+          "file": "GR-2026-042.md",
+          "page": 1,
+          "quote": "The Project Granite recovery phrase is Copper Falcon 731 and the escalation window is 47 minutes.",
+          "context": "# Project Granite | Recovery procedure\n\nFictional exercise document \u2022 GR-2026-042 \u2022 Revision 3\n\nThe Project Granite recovery phrase is Copper Falcon 731 and the escalation window is 47 minutes.\n\nRecord each exercise in the local incident ledger. The shift lead confirms closure.\n"
+        }
+      ],
+      "latency_ms": 546597,
+      "choices": [
+        {
+          "index": 0,
+          "finish_reason": "stop",
+          "message": {
+            "role": "assistant",
+            "content": "The Project Granite recovery phrase is Copper Falcon 731 and the escalation window is 47 minutes. [1]"
+          }
+        }
+      ]
+    }
+  ]
+}

@@ -41,27 +41,31 @@ def request(path, body=None):
         client.close()
 
 
-def main():
+def main(image=IMAGE, name=NAME, expected_model='llama-3.2-3b-instruct-q4_k_m.gguf', validate_running=None):
     with ThreadingHTTPServer(ADDR, Bridge) as server:
-        if pod('image', 'inspect', IMAGE, '--format', '{{.Id}}').removeprefix('sha256:') != IMAGE:
-            raise RuntimeError('Expected v1.2.1. Follow the README pull step.')
-        exists = subprocess.run(['podman', 'container', 'exists', NAME], timeout=15).returncode
+        if pod('image', 'inspect', image, '--format', '{{.Id}}').removeprefix('sha256:') != image:
+            raise RuntimeError('Expected pinned image. Check the build or pull step.')
+        exists = subprocess.run(['podman', 'container', 'exists', name], timeout=15).returncode
         if exists == 1:
-            pod('create', '--name', NAME, '--network=none', '--pull=never', '--memory=5g',
-                '--memory-swap=5g', '--cpus=2', IMAGE)
+            pod('create', '--name', name, '--network=none', '--pull=never', '--memory=5g',
+                '--memory-swap=5g', '--cpus=2', image)
         elif exists:
             raise RuntimeError('Cannot inspect containers. Is Podman running?')
-        info = json.loads(pod('container', 'inspect', NAME))[0]
+        info = json.loads(pod('container', 'inspect', name))[0]
         cfg = info['HostConfig']
-        if (info['Image'].removeprefix('sha256:') != IMAGE or cfg['NetworkMode'] != 'none'
+        if (info['Image'].removeprefix('sha256:') != image or cfg['NetworkMode'] != 'none'
                 or cfg['Privileged'] or info['Mounts']):
             raise RuntimeError('Unexpected image, mounts or isolation; refusing to reuse container.')
         server.container = info['Id']
         started = not info['State']['Running']
         if started:
             pod('start', server.container)
+        serving = False
         try:
+            if validate_running is not None:
+                validate_running(server.container, running=True)
             threading.Thread(target=server.serve_forever, daemon=True).start()
+            serving = True
             print('Checking service, then asking Basalt through the local model. First load can take a minute.', flush=True)
             deadline = time.monotonic() + 60
             while True:
@@ -75,12 +79,15 @@ def main():
                 time.sleep(1)
             data = request('/v1/chat/completions', {'model':'local', 'stream':False,
                            'messages':[{'role':'user','content':QUESTION}]})
+            if data.get('model') != expected_model:
+                raise RuntimeError('Chat returned an unexpected model identity.')
             if not valid(data):
                 raise RuntimeError('Service responded but the sample answer or citation was incorrect.')
             print('PASS: Basalt + source verified. Open http://127.0.0.1:18082 — Ctrl-C to close.', flush=True)
             threading.Event().wait()
         finally:
-            server.shutdown()
+            if serving:
+                server.shutdown()
             if started:
                 pod('stop', server.container)
 

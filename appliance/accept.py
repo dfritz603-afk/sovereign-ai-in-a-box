@@ -27,7 +27,8 @@ MARK = 'Previous PASS boot: '
 def boot_id(frame, previous=None):
     lines = frame.splitlines()
     # TTY reset sequences can precede the first printable console line.
-    ids = [s.partition(BANNER)[2] for s in lines if BANNER in s]
+    ids = [s.partition(prefix)[2] for s in lines
+           for prefix in (BANNER, 'SOVEREIGN CONSOLE | Qwen | ') if prefix in s]
     if len(ids) != 1 or str(uuid.UUID(ids[0])) != ids[0]:
         raise ValueError('missing or ambiguous boot ID')
     if previous:
@@ -52,14 +53,23 @@ def response(frame):
     return data if isinstance(data, dict) else {}
 
 
-def healthy(frame):
+def check_model(data, expect_model):
+    actual = data.get('model')
+    if expect_model is not None and actual != expect_model:
+        raise ValueError(f'expected model {expect_model!r}, got {actual!r}')
+
+
+def healthy(frame, expect_model=None):
     data = response(frame)
+    if data.get('status') == 'ok':
+        check_model(data, expect_model)
     return (data.get('status') == 'ok' and isinstance(data.get('model'), str)
             and bool(data['model'].strip()))
 
 
-def validate(frame, boot):
+def validate(frame, boot, expect_model=None):
     data = response(frame)
+    check_model(data, expect_model)
     verdicts = [s for s in frame.splitlines() if s.startswith('SOVEREIGN ')]
     if verdicts != ['SOVEREIGN PASS ' + boot]:
         raise ValueError('missing or incorrect PASS')
@@ -73,7 +83,7 @@ def validate(frame, boot):
     raise ValueError('invalid answer or unsupported citations')
 
 
-def exercise(peer, log, timeout, retry=3):
+def exercise(peer, log, timeout, retry=3, expect_model=None):
     start = time.monotonic()
     deadline = start + timeout
 
@@ -125,7 +135,7 @@ def exercise(peer, log, timeout, retry=3):
         attempts = 0
         while True:
             send('health')
-            if healthy(receive()):
+            if healthy(receive(), expect_model):
                 break
             attempts += 1
             if attempts % 5 == 0:
@@ -138,7 +148,7 @@ def exercise(peer, log, timeout, retry=3):
         send('test')
         frame = receive()
         try:
-            validate(frame, boot)
+            validate(frame, boot, expect_model)
         except ValueError:
             send('logs')
             receive()
@@ -187,6 +197,7 @@ def main():
     target = parser.add_mutually_exclusive_group(required=True)
     target.add_argument('disk', nargs='?')
     target.add_argument('--builder')
+    parser.add_argument('--expect-model', help='exact model ID required from health and chat on both boots')
     parser.add_argument('--timeout', type=int, default=3600, help='total seconds')
     parser.add_argument('--transcript', default='accept-%s.log' % time.strftime('%Y%m%d-%H%M%S'))
     args = parser.parse_args()
@@ -199,7 +210,7 @@ def main():
         peer = subprocess.Popen(cmd, stdin=subprocess.PIPE, stdout=subprocess.PIPE,
                                 stderr=subprocess.STDOUT)
         try:
-            exercise(peer, log, args.timeout)
+            exercise(peer, log, args.timeout, expect_model=args.expect_model)
         except BaseException as exc:
             try:
                 cleanup(peer, args.builder, pidfile)

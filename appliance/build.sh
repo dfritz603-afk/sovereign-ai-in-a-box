@@ -5,10 +5,13 @@ cd "$(dirname "$0")"
 out="$HOME/Documents/Sovereign-AI-Deliverables"
 base="$out/rocky-base.qcow2"
 archive="$out/sovereign.oci"
+model=Qwen3-4B-Instruct-2507-Q4_K_M.gguf
+model_sha=3605803b982cb64aead44f6c1b2ae36e3acdb41d8e46c8a94c6533bc4c67e597
 case $#:${1-} in
   0:) name=sovereign.qcow2 ;;
   1:--local-app) name=sovereign-1.2.1.qcow2 ;;
-  *) echo "Usage: $0 [--local-app]" >&2; exit 2 ;;
+  1:--qwen) name=sovereign-qwen.qcow2 ;;
+  *) echo "Usage: $0 [--local-app|--qwen]" >&2; exit 2 ;;
 esac
 result="$out/$name"
 test -s "$archive" || { echo "Missing or empty: $archive" >&2; exit 1; }
@@ -18,6 +21,11 @@ for path in "$result" "$result.sha256" "$result.app.sha256"; do
     exit 1
   fi
 done
+if [ "${1-}" = --qwen ]; then
+  candidate="$out/bakeoff/$model"
+  test -f "$candidate" && test ! -L "$candidate" || { echo "Expected regular file: $candidate" >&2; exit 1; }
+  printf '%s  %s\n' "$model_sha" "$candidate" | shasum -a 256 -c -
+fi
 stage=$(mktemp -d "$out/.$name.XXXXXXXX")
 b=
 cleanup() {
@@ -56,9 +64,14 @@ if [ "$#" -eq 1 ]; then
   for f in $files; do podman cp "$stage/app/$f" "$b:/review/$f"; done
   podman cp "$stage/app.sha256" "$b:/app.sha256"
 fi
+if [ "${1-}" = --qwen ]; then
+  podman cp ./qwen.sh "$b:/src/qwen.sh"
+  podman cp ../app/Qwen-LICENSE "$b:/src/Qwen-LICENSE"
+  podman cp "$candidate" "$b:/$model"
+fi
 podman cp "$base" "$b:/base.qcow2"
 podman cp "$archive" "$b:/image.tar"
-podman exec -i "$b" sh -eu -s -- "$#" "$files" <<'BUILD'
+podman exec -i "$b" sh -eu -s -- "$#" "$files" "${1-}" "$model" "$model_sha" <<'BUILD'
 cd /
 mkdir /oci
 tar xf /image.tar -C /oci
@@ -75,6 +88,12 @@ if [ "$1" = 1 ]; then
   mkdir -m 0755 "$pkg"
   for f in $2; do install -m 0644 "/review/$f" "$pkg/$f"; done
   (cd "$pkg" && sha256sum -c /app.sha256)
+fi
+if [ "$3" = --qwen ]; then
+  sh /src/qwen.sh /bundle/rootfs "/$4" /src/sovereign.service "$5"
+  install -m 0644 /src/Qwen-LICENSE /bundle/rootfs/app/licenses/Qwen-LICENSE
+  printf '%s\n' 'Candidate override: Llama GGUF removed; base notices retained for provenance. Active model: Qwen3-4B-Instruct-2507, Apache-2.0, Unsloth Q4_K_M, revision a06e946bb6b655725eafa393f4a9745d460374c9.' >> /bundle/rootfs/app/licenses/inventory.txt
+  sed -i 's/Built with Llama/Qwen/' /src/console.py
 fi
 qemu-img convert -f qcow2 -O raw /base.qcow2 /disk.raw
 sh /src/partition.sh

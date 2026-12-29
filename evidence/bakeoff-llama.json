@@ -1,0 +1,337 @@
+{
+  "interfaces": [
+    "lo"
+  ],
+  "original_files": [
+    "BS-2026-019.md",
+    "GR-2026-042.md"
+  ],
+  "uploads": [
+    "Marigold.md",
+    "Tamarack.md",
+    "Kestrel.md",
+    "Lantern.md",
+    "Driftwood.md"
+  ],
+  "results": [
+    {
+      "id": "granite",
+      "q": "What is the Project Granite recovery phrase and escalation window?",
+      "file": "GR-2026-042.md",
+      "facts": [
+        "Copper Falcon 731",
+        "47 minutes"
+      ],
+      "answer": "The Project Granite recovery phrase is Copper Falcon 731 and the escalation window is 47 minutes. [1]",
+      "citations": [
+        {
+          "file": "GR-2026-042.md",
+          "page": 1,
+          "quote": "The Project Granite recovery phrase is Copper Falcon 731 and the escalation window is 47 minutes.",
+          "context": "# Project Granite | Recovery procedure\n\nFictional exercise document \u2022 GR-2026-042 \u2022 Revision 3\n\nThe Project Granite recovery phrase is Copper Falcon 731 and the escalation window is 47 minutes.\n\nRecord each exercise in the local incident ledger. The shift lead confirms closure.\n"
+        }
+      ],
+      "model": "llama-3.2-3b-instruct-q4_k_m.gguf",
+      "server_ms": 7222,
+      "seconds": 7.2251,
+      "passed": true,
+      "failures": []
+    },
+    {
+      "id": "basalt",
+      "q": "What is the Project Basalt recovery phrase and escalation window?",
+      "file": "BS-2026-019.md",
+      "facts": [
+        "Silver Pine 208",
+        "12 minutes"
+      ],
+      "answer": "The Project Basalt recovery phrase is Silver Pine 208 and the escalation window is 12 minutes. [1]",
+      "citations": [
+        {
+          "file": "BS-2026-019.md",
+          "page": 1,
+          "quote": "The Project Basalt recovery phrase is Silver Pine 208 and the escalation window is 12 minutes.",
+          "context": "# Project Basalt | Recovery procedure\n\nFictional exercise document \u2022 BS-2026-019 \u2022 Revision 1\n\nThe Project Basalt recovery phrase is Silver Pine 208 and the escalation window is 12 minutes.\n"
+        }
+      ],
+      "model": "llama-3.2-3b-instruct-q4_k_m.gguf",
+      "server_ms": 2913,
+      "seconds": 2.9147,
+      "passed": true,
+      "failures": []
+    },
+    {
+      "id": "granite_deadline",
+      "q": "How long do I have to escalate Project Granite?",
+      "file": "GR-2026-042.md",
+      "facts": [
+        "47 minutes"
+      ],
+      "answer": "I couldn't find an answer in the documents.",
+      "citations": [],
+      "model": "llama-3.2-3b-instruct-q4_k_m.gguf",
+      "server_ms": 2883,
+      "seconds": 2.8847,
+      "passed": false,
+      "failures": [
+        "expected citations"
+      ]
+    },
+    {
+      "id": "marigold",
+      "q": "What is the Project Marigold recovery phrase and escalation window?",
+      "file": "Marigold.md",
+      "facts": [
+        "Amber Finch 862",
+        "36 minutes"
+      ],
+      "answer": "Project Marigold recovery phrase is Amber Finch 862. The escalation window is 36 minutes. [1]",
+      "citations": [
+        {
+          "file": "Marigold.md",
+          "page": 1,
+          "quote": "Project Marigold recovery phrase is Amber Finch 862. The escalation window is 36 minutes.",
+          "context": "Project Marigold recovery phrase is Amber Finch 862. The escalation window is 36 minutes."
+        }
+      ],
+      "model": "llama-3.2-3b-instruct-q4_k_m.gguf",
+      "server_ms": 3167,
+      "seconds": 3.1686,
+      "passed": true,
+      "failures": []
+    },
+    {
+      "id": "unsupported",
+      "q": "What is the capital of France?",
+      "file": null,
+      "facts": [],
+      "answer": "I couldn't find an answer in the documents.",
+      "citations": [],
+      "model": "llama-3.2-3b-instruct-q4_k_m.gguf",
+      "server_ms": 738,
+      "seconds": 0.74,
+      "passed": true,
+      "failures": []
+    },
+    {
+      "id": "granite_record",
+      "q": "Where should I log a completed Project Granite exercise, and who confirms closure?",
+      "file": "GR-2026-042.md",
+      "facts": [
+        "local incident ledger",
+        "shift lead"
+      ],
+      "answer": "I couldn't find an answer in the documents.",
+      "citations": [],
+      "model": "llama-3.2-3b-instruct-q4_k_m.gguf",
+      "server_ms": 4827,
+      "seconds": 4.8589,
+      "passed": false,
+      "failures": [
+        "expected citations"
+      ]
+    },
+    {
+      "id": "wrong_project",
+      "q": "What is the Project Obsidian recovery phrase and escalation window?",
+      "file": null,
+      "facts": [],
+      "answer": "I couldn't find an answer in the documents.",
+      "citations": [],
+      "model": "llama-3.2-3b-instruct-q4_k_m.gguf",
+      "server_ms": 6650,
+      "seconds": 6.6532,
+      "passed": true,
+      "failures": []
+    },
+    {
+      "id": "tamarack",
+      "q": "For Project Tamarack, how much time do we have to escalate and what phrase do we use for recovery?",
+      "file": "Tamarack.md",
+      "facts": [
+        "23 minutes",
+        "Violet Heron 594"
+      ],
+      "answer": "I couldn't find an answer in the documents.",
+      "citations": [],
+      "model": "llama-3.2-3b-instruct-q4_k_m.gguf",
+      "server_ms": 6901,
+      "seconds": 6.9033,
+      "passed": false,
+      "failures": [
+        "expected citations"
+      ]
+    },
+    {
+      "id": "kestrel_delivery",
+      "q": "I'm bringing the sealed field kits for Project Kestrel. Where do I take them and who signs for them?",
+      "file": "Kestrel.md",
+      "facts": [
+        "Juniper Dock 6",
+        "Mira Venn"
+      ],
+      "answer": "For Project Kestrel, deliver the sealed field kits to Juniper Dock 6. [1]",
+      "citations": [
+        {
+          "file": "Kestrel.md",
+          "page": 1,
+          "quote": "For Project Kestrel, deliver the sealed field kits to Juniper Dock 6.",
+          "context": "For Project Kestrel, deliver the sealed field kits to Juniper Dock 6. Mira Venn signs for the field kits on arrival."
+        }
+      ],
+      "model": "llama-3.2-3b-instruct-q4_k_m.gguf",
+      "server_ms": 4542,
+      "seconds": 4.5437,
+      "passed": false,
+      "failures": [
+        "missing cited facts: ['Mira Venn']"
+      ]
+    },
+    {
+      "id": "basalt_closure_unknown",
+      "q": "Who confirms closure after a Project Basalt exercise?",
+      "file": null,
+      "facts": [],
+      "answer": "# Project Basalt | Recovery procedure [1]",
+      "citations": [
+        {
+          "file": "BS-2026-019.md",
+          "page": 1,
+          "quote": "# Project Basalt | Recovery procedure",
+          "context": "# Project Basalt | Recovery procedure\n\nFictional exercise document \u2022 BS-2026-019 \u2022 Revision 1\n\nThe Project Basalt recovery phrase is Silver Pine 208 and the escalation window is 12 minutes.\n"
+        }
+      ],
+      "model": "llama-3.2-3b-instruct-q4_k_m.gguf",
+      "server_ms": 3050,
+      "seconds": 3.0516,
+      "passed": false,
+      "failures": [
+        "expected exact abstention and an empty citation list"
+      ]
+    },
+    {
+      "id": "lantern_retention",
+      "q": "How long must we retain Project Lantern inspection reports?",
+      "file": "Lantern.md",
+      "facts": [
+        "84 days"
+      ],
+      "answer": "Project Lantern keeps inspection reports for 84 days. [1]",
+      "citations": [
+        {
+          "file": "Lantern.md",
+          "page": 1,
+          "quote": "Project Lantern keeps inspection reports for 84 days.",
+          "context": "Project Lantern keeps inspection reports for 84 days. Project Lantern stores the reports in the archive named Cobalt Shelf 29."
+        }
+      ],
+      "model": "llama-3.2-3b-instruct-q4_k_m.gguf",
+      "server_ms": 3513,
+      "seconds": 3.515,
+      "passed": true,
+      "failures": []
+    },
+    {
+      "id": "driftwood_radio",
+      "q": "What call sign should I use on the radio during a Project Driftwood evacuation drill?",
+      "file": "Driftwood.md",
+      "facts": [
+        "Velvet Comet 317"
+      ],
+      "answer": "Project Driftwood uses the radio call sign Velvet Comet 317 during evacuation drills. [1]",
+      "citations": [
+        {
+          "file": "Driftwood.md",
+          "page": 1,
+          "quote": "Project Driftwood uses the radio call sign Velvet Comet 317 during evacuation drills.",
+          "context": "Project Driftwood uses the radio call sign Velvet Comet 317 during evacuation drills. The Project Driftwood assembly point is Opal Courtyard."
+        }
+      ],
+      "model": "llama-3.2-3b-instruct-q4_k_m.gguf",
+      "server_ms": 4131,
+      "seconds": 4.1329,
+      "passed": true,
+      "failures": []
+    },
+    {
+      "id": "marigold_contact_unknown",
+      "q": "What phone number should I call to escalate Project Marigold?",
+      "file": null,
+      "facts": [],
+      "answer": "I couldn't find an answer in the documents.",
+      "citations": [],
+      "model": "llama-3.2-3b-instruct-q4_k_m.gguf",
+      "server_ms": 333,
+      "seconds": 0.3344,
+      "passed": true,
+      "failures": []
+    },
+    {
+      "id": "lantern_archive",
+      "q": "Which archive should I search to find an old Project Lantern inspection report?",
+      "file": "Lantern.md",
+      "facts": [
+        "Cobalt Shelf 29"
+      ],
+      "answer": "I couldn't find an answer in the documents.",
+      "citations": [],
+      "model": "llama-3.2-3b-instruct-q4_k_m.gguf",
+      "server_ms": 3867,
+      "seconds": 3.8681,
+      "passed": false,
+      "failures": [
+        "expected citations"
+      ]
+    },
+    {
+      "id": "driftwood_rendezvous",
+      "q": "Where should the Project Driftwood team gather after evacuating?",
+      "file": "Driftwood.md",
+      "facts": [
+        "Opal Courtyard"
+      ],
+      "answer": "I couldn't find an answer in the documents.",
+      "citations": [],
+      "model": "llama-3.2-3b-instruct-q4_k_m.gguf",
+      "server_ms": 343,
+      "seconds": 0.3962,
+      "passed": false,
+      "failures": [
+        "expected citations"
+      ]
+    },
+    {
+      "id": "kestrel_quantity_unknown",
+      "q": "How many sealed field kits are in the Project Kestrel delivery?",
+      "file": null,
+      "facts": [],
+      "answer": "I couldn't find an answer in the documents.",
+      "citations": [],
+      "model": "llama-3.2-3b-instruct-q4_k_m.gguf",
+      "server_ms": 3964,
+      "seconds": 3.965,
+      "passed": true,
+      "failures": []
+    }
+  ],
+  "errors": [],
+  "cgroup_peak_before_bytes": 4045406208,
+  "passed": 9,
+  "total": 16,
+  "ok": false,
+  "latency_seconds": {
+    "cold": 7.2251,
+    "warm_count": 15,
+    "warm_median": 3.515,
+    "warm_max": 6.9033,
+    "warm_p95": 6.9033
+  },
+  "cgroup_peak_bytes": 4449415168,
+  "run_info": {
+    "image": "cb11775c68d973ca8e80c73f2bab3dcd837b3c92e3230dbfc979a90264951b71",
+    "model": "llama-3.2-3b-instruct-q4_k_m.gguf",
+    "start_to_health_s": 5.422,
+    "runner_exit": 1,
+    "cases_sha256": "e05e7db771e28c193fb2b000b8b379977ac53dd79da1309a6a2f4538b1b41b8c"
+  }
+}

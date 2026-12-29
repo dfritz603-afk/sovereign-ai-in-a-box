@@ -2,18 +2,29 @@
 
 Use an online macOS builder with rootless Linux/amd64 Podman, Python 3, curl and shasum. Allow room on the host and Podman machine for the trusted v1.2.0 OCI archive, its unpacked filesystem, a 17 GiB sparse raw disk, and QCOW2 copies. The output includes models and licenses: **local evaluation only; do not publish**.
 
-Put the original `podman save --format oci-archive` export at `~/Documents/Sovereign-AI-Deliverables/sovereign.oci` for **both** modes. Do not substitute a rebuilt image. The script checks the original OCI config digest and the pinned Rocky base SHA-256. These checks do not authenticate an untrusted archive. Online builder dependencies can change; do not expect byte-identical disks.
+Put the original `podman save --format oci-archive` export at `~/Documents/Sovereign-AI-Deliverables/sovereign.oci` for all three modes. Do not substitute a rebuilt image. The script checks the original OCI config digest and the pinned Rocky base SHA-256. These checks do not authenticate an untrusted archive. Online builder dependencies can change; do not expect byte-identical disks.
 
 From the repository root, choose one:
 
 ```sh
 sh appliance/build.sh              # historical OCI app → sovereign.qcow2
 sh appliance/build.sh --local-app  # checkout app → sovereign-1.2.1.qcow2
+sh appliance/build.sh --qwen       # checkout app + Qwen → sovereign-qwen.qcow2
 ```
 
-The default does not read `app/sovereign`. Local mode snapshots only `__init__.py`, `documents.py`, `index.html`, `retrieval.py`, `semantic.py`, `server.py` and `verification.py` from that directory. Missing files and file symlinks fail; additional files and caches are ignored. Review edits before building: hashes record the selected bytes, not approval of their contents.
+The default does not read `app/sovereign`. Both checkout modes snapshot only `__init__.py`, `documents.py`, `index.html`, `retrieval.py`, `semantic.py`, `server.py` and `verification.py` from that directory. Missing files and file symlinks fail; additional files and caches are ignored. Review edits before building: hashes record the selected bytes, not approval of their contents.
 
-The builder copies the partition and customization scripts, console and two services directly into `/src`. Local sources are staged separately in `/review`. After `umoci unpack`, local mode replaces the entire package at `/bundle/rootfs/app/fresh/test_agent/_vendored/scout_runtime/sovereign` and checks all seven SHA-256 hashes before `partition.sh` populates ext4. This preserves the OCI runtime, models, documents and notices. `customize.sh` configures `/opt/sovereign` as the service root. Neither the file checks nor `qemu-img check` prove boot or inference; follow the [acceptance instructions](README.md) on an independent copy of the selected disk.
+The builder copies the partition and customization scripts, console and two services directly into `/src`. Local sources are staged separately in `/review`. After `umoci unpack`, each checkout mode replaces the entire package at `/bundle/rootfs/app/fresh/test_agent/_vendored/scout_runtime/sovereign` and checks all seven SHA-256 hashes before `partition.sh` populates ext4. This preserves the OCI runtime, documents and notices. Only `--qwen` changes the model. `customize.sh` configures `/opt/sovereign` as the service root. Neither the file checks nor `qemu-img check` prove boot or inference; follow the [acceptance instructions](README.md) on an independent copy of the selected disk.
+
+## Qwen candidate
+
+Place `Qwen3-4B-Instruct-2507-Q4_K_M.gguf` under `~/Documents/Sovereign-AI-Deliverables/bakeoff/`. The host and builder check SHA-256 `3605803b982cb64aead44f6c1b2ae36e3acdb41d8e46c8a94c6533bc4c67e597`. Before disk creation the builder replaces the Llama GGUF in the unpacked root and updates the copied service and console. The archive and host model remain unchanged.
+
+Use `sovereign-qwen.qcow2` instead of `sovereign-1.2.1.qcow2` in both checkout checksum commands below. On a separate disk copy, require the exact ID in health and chat on both boots:
+
+```sh
+python3 appliance/accept.py /path/to/sovereign-qwen.qcow2 --expect-model Qwen3-4B-Instruct-2507-Q4_K_M.gguf
+```
 
 ## Verify and retry
 

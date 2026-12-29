@@ -1,0 +1,224 @@
+{
+  "interfaces": [
+    "lo"
+  ],
+  "original_files": [
+    "BS-2026-019.md",
+    "GR-2026-042.md"
+  ],
+  "uploads": [
+    "tern-ferry.txt",
+    "petrel-ferry.md",
+    "linden-orchard.txt",
+    "sorrel-orchard.md"
+  ],
+  "results": [
+    {
+      "id": "h01",
+      "q": "After a Project Granite drill, where should I log it and whose job is it to confirm closure?",
+      "file": "GR-2026-042.md",
+      "facts": [
+        "local incident ledger",
+        "shift lead"
+      ],
+      "answer": "The Project Granite recovery phrase is Copper Falcon 731 and the escalation window is 47 minutes.\n\nRecord each exercise in the local incident ledger. The shift lead confirms closure. [1]",
+      "citations": [
+        {
+          "file": "GR-2026-042.md",
+          "page": 1,
+          "quote": "The Project Granite recovery phrase is Copper Falcon 731 and the escalation window is 47 minutes.\n\nRecord each exercise in the local incident ledger. The shift lead confirms closure.",
+          "context": "# Project Granite | Recovery procedure\n\nFictional exercise document \u2022 GR-2026-042 \u2022 Revision 3\n\nThe Project Granite recovery phrase is Copper Falcon 731 and the escalation window is 47 minutes.\n\nRecord each exercise in the local incident ledger. The shift lead confirms closure.\n"
+        }
+      ],
+      "model": "Qwen3-4B-Instruct-2507-Q4_K_M.gguf",
+      "server_ms": 11198,
+      "seconds": 11.2004,
+      "passed": true,
+      "failures": []
+    },
+    {
+      "id": "h02",
+      "q": "For the recovery drill in BS-2026-019, how much time does the Basalt team have to escalate?",
+      "file": "BS-2026-019.md",
+      "facts": [
+        "12 minutes"
+      ],
+      "answer": "Fictional exercise document \u2022 BS-2026-019 \u2022 Revision 1\n\nThe Project Basalt recovery phrase is Silver Pine 208 and the escalation window is 12 minutes. [1]",
+      "citations": [
+        {
+          "file": "BS-2026-019.md",
+          "page": 1,
+          "quote": "Fictional exercise document \u2022 BS-2026-019 \u2022 Revision 1\n\nThe Project Basalt recovery phrase is Silver Pine 208 and the escalation window is 12 minutes.",
+          "context": "# Project Basalt | Recovery procedure\n\nFictional exercise document \u2022 BS-2026-019 \u2022 Revision 1\n\nThe Project Basalt recovery phrase is Silver Pine 208 and the escalation window is 12 minutes.\n"
+        }
+      ],
+      "model": "Qwen3-4B-Instruct-2507-Q4_K_M.gguf",
+      "server_ms": 7701,
+      "seconds": 7.7032,
+      "passed": true,
+      "failures": []
+    },
+    {
+      "id": "h03",
+      "q": "Where should I go to catch the Tern ferry and what time does it leave in the morning?",
+      "file": "tern-ferry.txt",
+      "facts": [
+        "Maple Pier",
+        "08:35"
+      ],
+      "answer": "The Tern ferry departs from Maple Pier at 08:35 each morning. [1]",
+      "citations": [
+        {
+          "file": "tern-ferry.txt",
+          "page": 1,
+          "quote": "The Tern ferry departs from Maple Pier at 08:35 each morning.",
+          "context": "Fictional sailing notice.\n\nThe Tern ferry departs from Maple Pier at 08:35 each morning.\n"
+        }
+      ],
+      "model": "Qwen3-4B-Instruct-2507-Q4_K_M.gguf",
+      "server_ms": 5392,
+      "seconds": 5.3933,
+      "passed": true,
+      "failures": []
+    },
+    {
+      "id": "h04",
+      "q": "How many passengers can the Tern ferry take on a single crossing?",
+      "file": null,
+      "facts": [],
+      "answer": "I couldn't find an answer in the documents.",
+      "citations": [],
+      "model": "Qwen3-4B-Instruct-2507-Q4_K_M.gguf",
+      "server_ms": 5088,
+      "seconds": 5.0899,
+      "passed": true,
+      "failures": []
+    },
+    {
+      "id": "h05",
+      "q": "I'm volunteering at Linden Orchard. Where do I pick up a basket and where do I drop it off afterward?",
+      "file": "linden-orchard.txt",
+      "facts": [
+        "east shed",
+        "packing barn"
+      ],
+      "answer": "Linden Orchard volunteers collect picking baskets from the east shed and return them to the packing barn. [1]",
+      "citations": [
+        {
+          "file": "linden-orchard.txt",
+          "page": 1,
+          "quote": "Linden Orchard volunteers collect picking baskets from the east shed and return them to the packing barn.",
+          "context": "Fictional harvest instructions.\n\nLinden Orchard volunteers collect picking baskets from the east shed and return them to the packing barn.\n"
+        }
+      ],
+      "model": "Qwen3-4B-Instruct-2507-Q4_K_M.gguf",
+      "server_ms": 5324,
+      "seconds": 5.3257,
+      "passed": true,
+      "failures": []
+    },
+    {
+      "id": "h06",
+      "q": "How much does an adult ticket cost on the Petrel ferry?",
+      "file": null,
+      "facts": [],
+      "answer": "I couldn't find an answer in the documents.",
+      "citations": [],
+      "model": "Qwen3-4B-Instruct-2507-Q4_K_M.gguf",
+      "server_ms": 4481,
+      "seconds": 4.4823,
+      "passed": true,
+      "failures": []
+    },
+    {
+      "id": "h07",
+      "q": "How often are the plum trees at Sorrel Orchard watered?",
+      "file": "sorrel-orchard.md",
+      "facts": [
+        "every six days"
+      ],
+      "answer": "Sorrel Orchard irrigates its plum trees every six days. [1]",
+      "citations": [
+        {
+          "file": "sorrel-orchard.md",
+          "page": 1,
+          "quote": "Sorrel Orchard irrigates its plum trees every six days.",
+          "context": "# Fictional field notes\n\nSorrel Orchard irrigates its plum trees every six days.\n"
+        }
+      ],
+      "model": "Qwen3-4B-Instruct-2507-Q4_K_M.gguf",
+      "server_ms": 4789,
+      "seconds": 4.7906,
+      "passed": true,
+      "failures": []
+    },
+    {
+      "id": "h08",
+      "q": "Where do volunteers at Sorrel Orchard return their picking baskets?",
+      "file": null,
+      "facts": [],
+      "answer": "I couldn't find an answer in the documents.",
+      "citations": [],
+      "model": "Qwen3-4B-Instruct-2507-Q4_K_M.gguf",
+      "server_ms": 4101,
+      "seconds": 4.1023,
+      "passed": true,
+      "failures": []
+    },
+    {
+      "id": "h09",
+      "q": "What's the largest number of people allowed to travel as passengers on one Petrel ferry trip?",
+      "file": "petrel-ferry.md",
+      "facts": [
+        "64 passengers"
+      ],
+      "answer": "The Petrel ferry carries a maximum of 64 passengers per crossing. [1]",
+      "citations": [
+        {
+          "file": "petrel-ferry.md",
+          "page": 1,
+          "quote": "The Petrel ferry carries a maximum of 64 passengers per crossing.",
+          "context": "# Fictional passenger bulletin\n\nThe Petrel ferry carries a maximum of 64 passengers per crossing.\n"
+        }
+      ],
+      "model": "Qwen3-4B-Instruct-2507-Q4_K_M.gguf",
+      "server_ms": 5179,
+      "seconds": 5.1802,
+      "passed": true,
+      "failures": []
+    },
+    {
+      "id": "h10",
+      "q": "What is the minimum age to volunteer at Linden Orchard?",
+      "file": null,
+      "facts": [],
+      "answer": "I couldn't find an answer in the documents.",
+      "citations": [],
+      "model": "Qwen3-4B-Instruct-2507-Q4_K_M.gguf",
+      "server_ms": 4450,
+      "seconds": 4.4925,
+      "passed": true,
+      "failures": []
+    }
+  ],
+  "errors": [],
+  "cgroup_peak_before_bytes": 2481348608,
+  "passed": 10,
+  "total": 10,
+  "ok": true,
+  "latency_seconds": {
+    "cold": 11.2004,
+    "warm_count": 9,
+    "warm_median": 5.0899,
+    "warm_max": 7.7032,
+    "warm_p95": 7.7032
+  },
+  "cgroup_peak_bytes": 2710880256,
+  "run_info": {
+    "image": "4050f92c4b1dfd2dfb0e0ec081369ac2d87f6128d297c5dd677341a8ee0ec28c",
+    "model": "Qwen3-4B-Instruct-2507-Q4_K_M.gguf",
+    "start_to_health_s": 3.365,
+    "runner_exit": 0,
+    "cases_sha256": "f9cf69cf8fe93a2e98af9656f00f7475a1fa811d88e003a94aec1bd86be7bbd2"
+  }
+}
