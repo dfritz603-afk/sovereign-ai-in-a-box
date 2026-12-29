@@ -4,9 +4,9 @@
 
 The video shows the portable container on an Intel Mac: local verification, a cited answer, the highlighted original document and a question the documents cannot answer. Long waits are shortened. The separate VM boot is not shown.
 
-**New MacBook Pro (M-series)? [Start with the Apple silicon guide](portable/README.md).** This preview builds Qwen locally for ARM64 in a Rocky Linux container. It still needs an end-to-end test on an M-series Mac. Do not pull the x86 image below or use the old `demo/mac` scripts on Apple silicon.
+## [Start here: Qwen v1.3.0 for Mac and Linux](JUDGE.md)
 
-**Hackathon candidate: Qwen3-4B-Instruct-2507.** [Prepared-machine walkthrough](JUDGE.md) · [Build and benchmark](benchmark/README.md) · [Offline Rocky boot evidence](evidence/qwen-rc3/guest.json). The model and virtual disk are not included in this checkout. The public image below is the earlier Llama release, not Qwen.
+The public container includes Qwen3-4B-Instruct-2507 and BGE. Podman automatically selects Linux ARM64 or AMD64. No compilation or registry login required. Physical Apple silicon remains untested. [Release](https://github.com/dfritz603-afk/sovereign-ai-in-a-box/releases/tag/v1.3.0) · [Optional local build](portable/README.md) · [Benchmark](benchmark/README.md). The standalone Rocky VM disk is not distributed.
 
 ## Public fallback · v1.2.1
 
