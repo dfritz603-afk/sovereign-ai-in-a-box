@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Run with Python Playwright and Chromium: live_acceptance.py http://127.0.0.1:18080"""
+"""Run with Python Playwright and Chromium: live_acceptance.py http://127.0.0.1:18082"""
 import argparse
 from pathlib import Path
 from urllib.parse import urlsplit
@@ -8,7 +8,12 @@ DOCS = Path(__file__).resolve().parents[1] / 'documents'
 CASES = {
     'Granite': ('GR-2026-042.md', 'Copper Falcon 731', '47 minutes'),
     'Basalt': ('BS-2026-019.md', 'Silver Pine 208', '12 minutes'),
+    'Budget': None,
     'Unsupported': None,
+}
+UNANSWERED = {
+    'Budget': "What is Project Granite's budget?",
+    'Unsupported': 'What is the capital of France?',
 }
 ENDPOINT = '/v1/chat/completions'
 
@@ -62,7 +67,7 @@ def main():
         for mode in ('API', 'UI'):
             for project, case in CASES.items():
                 question = (f'What is the Project {project} recovery phrase and escalation window?'
-                            if case else 'What is the capital of France?')
+                            if case else UNANSWERED[project])
                 try:
                     if mode == 'API':
                         response = api.post(ENDPOINT, max_redirects=0, data={

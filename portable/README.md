@@ -43,7 +43,7 @@ python3 portable/run.py start
 The launcher uses the locally saved image ID, no pulls, no container network, no host mounts, two CPUs and a 5 GiB limit. It rechecks Qwen and asks a real Basalt question. **Wait for PASS** before opening http://127.0.0.1:18082 on that Mac. Leave Terminal open. Only use fictional documents; anyone with local access may reach the unauthenticated demo.
 
 1. Click the Granite sample. Expect `Copper Falcon 731` and `47 minutes`. Click the citation to see the original highlighted words.
-2. Ask `What is the capital of France?` Expect no answer and zero citations.
+2. Ask `What is Project Granite's budget?` The sample file gives a recovery procedure, not a budget. The expected response is “I couldn't find an answer in the documents.” Check that no citation appears.
 3. Use the verification panel: check Linux, loopback only, model checksum, semantic readiness and a cited response. Loopback checks the container, not the whole laptop.
 4. Upload a fictional `.txt` file, ask for a fact it contains, press Ctrl-C in Terminal, run the same `start` command and check the file again. Ctrl-C stops a container started by this launcher. Files live in that container. Rebuilding may create a different container; nothing migrates automatically.
 

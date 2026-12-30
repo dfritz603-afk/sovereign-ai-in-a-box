@@ -31,7 +31,7 @@ image=$(python3 -B -c 'import qwen, sys; print(qwen.IMAGE_IDS[sys.argv[1]])' "$a
 python3 -B benchmark/rehearse.py "$image" --release
 ```
 
-The rehearsal starts the real launcher twice, asks the sample questions through HTTP and Chromium, checks highlighted citations and abstention, then verifies the stopped container identity and isolation. Test only with fictional files. Do not publish local uploads or logs.
+The rehearsal starts the real launcher twice, asks the sample questions through HTTP and Chromium, checks the highlighted quotes and verifies that the app gives neither a figure nor a citation for the missing budget, then verifies the stopped container identity and isolation. Test only with fictional files. Do not publish local uploads or logs.
 
 ## Which build am I testing?
 

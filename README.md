@@ -1,6 +1,6 @@
 # Sovereign AI in a Box
 
-Ask a question about a local document and open the exact passage behind the answer. If the evidence is missing, the app says so. After setup, the model, retrieval service and documents stay on your machine.
+Sovereign AI in a Box answers questions using documents on your machine. Click a citation to see the exact words it used. Once you’ve downloaded the container, you can disconnect from the internet.
 
 **[Qwen v1.3.0 container](https://github.com/users/dfritz603-afk/packages/container/sovereign-ai-in-a-box-public/1869408785)** · [60-second demo](https://github.com/dfritz603-afk/sovereign-ai-in-a-box/releases/download/v1.3.0/Qwen-local.mp4) · [Release notes](https://github.com/dfritz603-afk/sovereign-ai-in-a-box/releases/tag/v1.3.0) · [Judge guide](JUDGE.md)
 
@@ -20,7 +20,16 @@ Disconnect from the internet. Leave Podman running and start from the same direc
 python3 qwen.py start
 ```
 
-Wait for `PASS` and open [127.0.0.1:18082](http://127.0.0.1:18082). Select the Granite example and click `[1]` to compare the answer with the highlighted source. Press Ctrl-C in the terminal to stop. Run `python3 qwen.py start` again to resume with the same uploads.
+Wait for `PASS`, then open [127.0.0.1:18082](http://127.0.0.1:18082). Leave the terminal open while you use the app.
+
+## Try the two questions from the video
+
+1. Select the **Project Granite** example. The answer gives the recovery phrase and a 47-minute escalation window. Click `[1]` to see both in the [original procedure](demo/documents/GR-2026-042.md).
+2. Ask **“What is Project Granite's budget?”** The app replies, “I couldn't find an answer in the documents.”
+
+That’s the point of the second question. The procedure tells us when to escalate, but it never gives a budget. A dollar amount or a citation here would be misleading.
+
+Press Ctrl-C to stop. Run `python3 qwen.py start` to resume with the same uploads.
 
 ## What runs where
 

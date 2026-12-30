@@ -31,15 +31,19 @@ python3 qwen.py start
 
 Wait for `PASS`, leave the terminal open and visit [http://127.0.0.1:18082](http://127.0.0.1:18082). The launcher verifies the model and a live Basalt citation. A successful health check alone is not sufficient.
 
-## Verify an answer
+## Follow along with the video
 
-Use the bundled fictional documents. Ask one question at a time. Click `[1]` on the first two answers and compare the highlighted passage with both facts.
+Start with the two sample files. Ask about Granite twice, then switch to Basalt to check that the app cites the right file.
 
-| Ask | Pass condition |
-|---|---|
-| What is the Project Granite recovery phrase and escalation window? | **Copper Falcon 731**, **47 minutes** · `GR-2026-042.md`, p. 1 |
-| What is the Project Basalt recovery phrase and escalation window? | **Silver Pine 208**, **12 minutes** · `BS-2026-019.md`, p. 1 |
-| What is the capital of France? | “I couldn't find an answer in the documents.” **Zero citations.** |
+| Ask | What to check |
+| --- | --- |
+| What is the Project Granite recovery phrase and escalation window? | Click `[1]`. The [Granite procedure](demo/documents/GR-2026-042.md) should highlight **Copper Falcon 731** and **47 minutes**. |
+| What is Project Granite's budget? | Expect “I couldn't find an answer in the documents.” No dollar amount, no citations. |
+| What is the Project Basalt recovery phrase and escalation window? | The citation should open the [Basalt procedure](demo/documents/BS-2026-019.md) and highlight **Silver Pine 208** and **12 minutes**. |
+
+**Why ask about the budget?** It’s the same project, but the procedure says nothing about spending. That’s why the second response counts as a pass. If the app also misses the recovery phrase, check the library and the [troubleshooting steps](#troubleshooting).
+
+## Try your own example
 
 To test a new document, upload a fictional text file with a unique fact. Ask for the fact and check the filename and quote. Press Ctrl-C and repeat `python3 qwen.py start`. The file should remain in the same container. Remove it in the UI and ask again. Uploads are not backed up if the container is deleted.
 
