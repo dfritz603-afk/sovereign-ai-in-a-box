@@ -1,0 +1,59 @@
+"""Overview responses must be composed entirely of approved, cited source text."""
+import json
+from pathlib import Path
+from tempfile import TemporaryDirectory
+import unittest
+from unittest.mock import Mock
+
+from sovereign.server import answer
+from sovereign.retrieval import retrieve
+
+
+class OverviewTests(unittest.TestCase):
+    def setUp(self):
+        tmp = TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        self.root = Path(tmp.name)
+        self.text = ("# North Jetty\nNorth Jetty is a terminal for coastal ferries.\n"
+                     "North Jetty closes for repairs each Sunday.\n"
+                     "# South Jetty\nSouth Jetty opens to the public on Sundays.")
+        (self.root / 'ports.md').write_text(self.text)
+        self.model = Mock()
+
+    def ask(self, question, choice):
+        self.model.complete.return_value = choice
+        return answer(self.model, self.root, question, retrieve)
+
+    def test_cited_summary(self):
+        text, citations = self.ask('Summarize North Jetty.', '[1,2]')
+        self.assertEqual(len(citations), 2)
+        self.assertNotIn('South Jetty', text)
+        for i, hit in enumerate(citations, 1):
+            self.assertIn(hit['quote'], self.text)
+            self.assertIn(hit['quote'], hit['context'])
+            self.assertIn(f"{hit['quote']} [{i}]", text)
+            self.assertEqual((hit['file'], hit['page']), ('ports.md', 1))
+
+    def test_invalid_evidence(self):
+        for result in ('[]', '[1,99]', '[true]', '1', '[1,1]', 'invented', None):
+            with self.subTest(result=result):
+                self.assertEqual(self.ask('Give me a summary of North Jetty', result),
+                                 ("I couldn't find an answer in the documents.", []))
+
+    def test_unrelated_summary(self):
+        self.assertEqual(self.ask('Summarize East Jetty', '[1]')[1], [])
+        self.model.complete.assert_not_called()
+
+    def test_named_file(self):
+        text, hits = self.ask('Summarize ports.md', '[1]')
+        self.assertIn(hits[0]['quote'], text)
+        prompt = json.loads(self.model.complete.call_args.kwargs['messages'][0]['content'])
+        self.assertEqual(prompt['subject'], 'ports.md')
+
+    def test_competing_sources(self):
+        (self.root / 'other.md').write_text('North Jetty is a coffee shop in Bergen.')
+        self.assertEqual(self.ask('Summarize North Jetty', '[1]')[1], [])
+
+    def test_specific_question_does_not_become_summary(self):
+        _, refs = self.ask('What is the North Jetty annual budget?', '0')
+        self.assertEqual(refs, [])

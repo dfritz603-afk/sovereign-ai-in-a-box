@@ -11,6 +11,8 @@ from pathlib import Path
 MAX_BYTES = 5 * 1024**2
 MAX_BODY = 4 * ((MAX_BYTES + 2) // 3) + 4096
 SUFFIXES = {'.md', '.txt', '.pdf'}
+BUNDLED = ('GR-2026-042.md', 'BS-2026-019.md')
+RESERVED = frozenset(name.casefold() for name in BUNDLED)
 
 
 def _validate_name(name):
@@ -67,7 +69,7 @@ def preview_document(root, name):
 def remove_document(root, name):
     path, info, _ = _document(root, name)
     try:
-        for bundled in ('GR-2026-042.md', 'BS-2026-019.md'):
+        for bundled in BUNDLED:
             if name.casefold() == bundled.casefold():
                 raise ValueError
             try:
@@ -87,6 +89,8 @@ def publish(root, payload):
     name = payload['name']
     encoded = payload['data_base64']
     _validate_name(name)
+    if name.casefold() in RESERVED:
+        raise FileExistsError(name)
     if not isinstance(encoded, str):
         raise ValueError
     data = base64.b64decode(encoded, validate=True)
@@ -130,7 +134,7 @@ def status(root, model):
         if path.suffix.lower() in SUFFIXES and not path.is_symlink() and path.is_file():
             try:
                 item = dict(name=path.relative_to(root).as_posix(), bytes=path.stat().st_size)
-                if path.parent == root and path.name.casefold() not in ('gr-2026-042.md', 'bs-2026-019.md'):
+                if path.parent == root and path.name.casefold() not in RESERVED:
                     item['removable'] = True
                 documents.append(item)
             except FileNotFoundError:

@@ -160,7 +160,59 @@ def _scoped(text, chunks, subject, required, multipart):
 _RECORD = re.compile(r'\b[a-z]{2,12}(?:-\d+)+\b', re.I)
 
 
-def retrieve(root: Path, question: str, limit=3) -> list[dict]:
+def _definition_pattern(question):
+    request = re.fullmatch(r'(?:please\s+)?(?:what (?:is|are)|define|explain|(?P<does>what does))\s+'
+                           r'(?:(?:the|an?)\s+)?(?P<name>.+?)(?(does)\s+(?:mean|stand for))[?.!]*',
+                           question.strip(), re.I)
+    if not request:
+        return None
+    # Match on raw text, allowing a single line wrap between name tokens.
+    name = r'\s+'.join(map(re.escape, request['name'].split()))
+    if not name:
+        return None
+    return re.compile(
+        rf'(?:^[ \t]*|(?<=[.!?])\s+)(?:'
+        rf'(?P<heading>(?:#{{1,6}}[ \t]+)?{name}:?[ \t]*\r?\n\s*)'
+        rf'|(?:(?:the|an?)\s+)?{name}(?=\s|[:,])\s*'
+        # Some PDF fonts map opening parentheses into the private-use area.
+        rf'|(?P<alias>[^.!?()\n]{{1,120}}?(?:\n[ \t]*)?[(\ue000-\uf8ff]\s*{name}\s*\))\s*)',
+        re.I | re.M)
+
+
+_DEFINITION = re.compile(
+    r'(?P<explicit>(?:is|are) defined as|means|refers to|denotes|stands for) '
+    r'|(?:is|are) (?:an? |(?:designed|built|used) (?:to|for) )'
+    r'|serves as |[:,] an? ', re.I)
+
+
+def _definitions(text, pattern):
+    """Promote explicit definitions, not every sentence containing the name."""
+    for match in pattern.finditer(text):
+        left = match.start() + len(match[0]) - len(match[0].lstrip())
+        # Keep wrapped sentences intact, but never attach a subsequent paragraph
+        # or heading. Only a standalone name can license an implicit subject.
+        tail = text[match.end():left + 361]
+        body = re.split(r'(?<=[.!?])\s|\n\s*\n|\n[ \t]*#', tail, 1)[0].rstrip()
+        right = match.end() + len(body)
+        if not body or right - left > 360 or re.search(r'\n\s*\n', match[0].strip()):
+            continue
+        predicate = ' '.join(body.split())
+        if match['heading']:
+            if re.match(r'(?i:an?) [a-z]', predicate):
+                predicate = 'is ' + predicate
+            elif re.match(r'(?:it|this|they) ', predicate, re.I):
+                predicate = predicate.split(' ', 1)[1]
+            elif re.search(r'\n\s*\n', match['heading']):
+                continue
+        cue = _DEFINITION.match(predicate)
+        if cue and predicate[cue.end():].strip('.!? '):
+            detail = predicate[cue.end():]
+            explains = bool(re.search(r'\b(?:for|that|which|used|with|of|to)\b', detail, re.I))
+            yield left, right, (4, bool(match['alias']), bool(cue['explicit']),
+                                explains, not match['heading'], left - right)
+
+
+def retrieve(root: Path, question: str, limit=3, *, source=None) -> list[dict]:
     """Rank lexical evidence, semantic matches, then query-only headings."""
     query = list(_terms(question))
     if not query or limit <= 0:
@@ -174,11 +226,14 @@ def retrieve(root: Path, question: str, limit=3) -> list[dict]:
     directory = os.getenv('SCOUT_BGE_DIR')
     candidates = []
     subject = _subject(question)
+    definition = _definition_pattern(question)
     records = set(_RECORD.findall(question.casefold()))
     confirmed = False
     multipart = bool(re.search(r'\band\b', question, re.I))
     backups = []
     for path in sorted(root.rglob('*')):
+        if source is not None and path.relative_to(root).as_posix() != source:
+            continue
         if path.is_symlink() or not path.is_file():
             continue
         for page, text in enumerate(_pages(path), 1):
@@ -190,7 +245,17 @@ def retrieve(root: Path, question: str, limit=3) -> list[dict]:
                             quote=quote, context=text[max(0, left-240):right+240],
                             span=(left, right))
 
-            for left, right, words, joined in _passages(text, required):
+            if definition:
+                for left, right, rank in _definitions(text, definition):
+                    if not records or set(_RECORD.findall(text[left:right].casefold())) == records:
+                        hits.append((rank, evidence(left, right)))
+
+            # Join a soft PDF line ending only in the segmentation view. Preserve
+            # character offsets so every quote still comes from the original page.
+            view = text
+            if path.suffix.lower() == '.pdf':
+                view = re.sub(r'(?<=[\w,])\n(?=[a-z])', ' ', text)
+            for left, right, words, joined in _passages(view, required):
                 if records and set(_RECORD.findall(text[left:right].casefold())) != records:
                     continue
                 if subject and not joined:
@@ -229,7 +294,12 @@ def retrieve(root: Path, question: str, limit=3) -> list[dict]:
                     if directory or joined or not multipart:
                         overlap = len(required.intersection(words))
                         backups.append((overlap, joined, query[0] in words, hit))
-    if any(rank[0] >= 2 for rank, _ in hits):
+    if any(rank[0] == 4 for rank, _ in hits):
+        # Compare definitions with definitions, not incidental uses of the name.
+        hits = [(rank, hit) for rank, hit in hits if rank[0] == 4]
+        if any(rank[3] for rank, _ in hits):
+            hits = [(rank, hit) for rank, hit in hits if any(rank[1:4])]
+    elif any(rank[0] >= 2 for rank, _ in hits):
         # Headings and approximate matches can contradict complete evidence.
         hits = [(rank, hit) for rank, hit in hits if rank[0] >= 2]
     else:
@@ -248,6 +318,15 @@ def retrieve(root: Path, question: str, limit=3) -> list[dict]:
                 hits.append((rank, hit))
         else:
             hits.extend(((1,), hit) for hit in matches)
+    # Short incidental mentions can crowd out an answer even with perfect keyword
+    # overlap. Let BGE break ties within a lexical tier, never across subjects.
+    if directory and definition and len(hits) > limit and all(rank[0] >= 2 for rank, _ in hits):
+        from .semantic import fallback
+
+        pool = [hit for _, hit in sorted(hits, key=lambda item: item[0], reverse=True)[:32]]
+        ranked = fallback(directory, question, pool, len(pool))
+        priority = {id(hit): len(ranked) - i for i, hit in enumerate(ranked)}
+        hits = [(rank[:-1] + (priority.get(id(hit), 0), rank[-1]), hit) for rank, hit in hits]
     hits.sort(key=lambda item: item[0], reverse=True)
     result = []
     selected = {}

@@ -48,7 +48,7 @@ def _chat(root, port):
     from .server import ANSWER_SECONDS
     conn = HTTPConnection('127.0.0.1', port, timeout=ANSWER_SECONDS + 5)
     try:
-        body = json.dumps({'messages': [{'role': 'user', 'content': QUESTION}]})
+        body = json.dumps({'sample_source': SOURCE, 'messages': [{'role': 'user', 'content': QUESTION}]})
         conn.request('POST', '/v1/chat/completions', body, {'Content-Type': 'application/json'})
         response = conn.getresponse()
         if response.status != 200:

@@ -78,12 +78,12 @@ def main(image=IMAGE, name=NAME, expected_model='llama-3.2-3b-instruct-q4_k_m.gg
                     raise RuntimeError('Service not ready after 60 seconds')
                 time.sleep(1)
             data = request('/v1/chat/completions', {'model':'local', 'stream':False,
-                           'messages':[{'role':'user','content':QUESTION}]})
+                           'sample_source':SOURCE, 'messages':[{'role':'user','content':QUESTION}]})
             if data.get('model') != expected_model:
                 raise RuntimeError('Chat returned an unexpected model identity.')
             if not valid(data):
                 raise RuntimeError('Service responded but the sample answer or citation was incorrect.')
-            print('PASS: Basalt + source verified. Open http://127.0.0.1:18082 — Ctrl-C to close.', flush=True)
+            print(f'PASS: Basalt + source verified. Open http://127.0.0.1:{ADDR[1]} — Ctrl-C to close.', flush=True)
             threading.Event().wait()
         finally:
             if serving:
