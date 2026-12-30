@@ -1,4 +1,5 @@
-Sovereign AI in a Box — five-minute demo on Dan's prepared Mac
+Historical Mac demo — not the public Qwen launcher
+For v1.3.0, use JUDGE.md in the repository root instead.
 
 Before judging: start the existing Podman machine. Leave it running. Use only fictional documents: uploads stay in the container. No internet or API key is needed for the demo. This is a preloaded Rocky Linux container, not a separate VM boot.
 

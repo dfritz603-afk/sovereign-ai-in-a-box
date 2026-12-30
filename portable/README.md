@@ -1,4 +1,6 @@
-# MacBook Pro quick start · Qwen on Rocky Linux
+# Build Qwen locally on Rocky Linux
+
+**Looking for the prebuilt image?** Follow the [public release guide](../JUDGE.md) instead. The steps here compile from source and store a separate local image ID.
 
 This is a local CPU build for Podman. On Apple silicon it selects **Linux arm64** and compiles llama.cpp inside the Linux VM. No Rosetta, Metal, paid API, private registry login, pre-existing image ID or Dan-specific folders. It runs the same document app and pinned Qwen and BGE files as RC3, with a separate in-process llama.cpp adapter. This is a container, **not** a boot of the standalone x86 guest disk. Do not use `demo/mac`, the x86 release pull or the presenter’s image ID.
 

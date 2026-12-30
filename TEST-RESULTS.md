@@ -1,4 +1,12 @@
-# Acceptance — 29 December 2026
+# Verification results
+
+## Public Qwen v1.3.0
+
+[Clean-runner validation](https://github.com/dfritz603-afk/sovereign-ai-in-a-box/actions/runs/52634800023) pulled the public tag without registry credentials on Linux ARM64 and AMD64. Each job checked image identity, tested real answers and abstention, verified an upload across restart and ran the browser/API suite twice. This is **container** evidence, not a Mac hardware or guest-boot test.
+
+[Public image](https://github.com/users/dfritz603-afk/packages/container/sovereign-ai-in-a-box-public/1869408785) · [Reproduction steps](JUDGE.md) · [Distribution source](https://github.com/dfritz603-afk/sovereign-ai-in-a-box/tree/849a5a90f09e77a78cc966039281be2d77ec4957/release/1.3.0)
+
+The measurements below are from separate builds on 29 December 2026. They do not predict latency on another machine.
 
 ## Portable Rocky build · Mac setup path
 

@@ -1,25 +1,39 @@
-# Offline judging card · Qwen v1.3.0
+# Offline walkthrough · Qwen v1.3.0
 
-**Online setup.** Use Git, Python 3.9+ and a running local Podman engine. On Mac, follow [machine setup](portable/README.md#1--prepare-once-online) through `podman machine start` only (8 GiB RAM, 4 CPUs recommended). On Linux use rootless Podman. The AMD64 build requires AVX2, FMA and F16C. Apple silicon uses Linux ARM64 in Podman; physical Mac ARM hardware remains untested.
+[Public image](https://github.com/users/dfritz603-afk/packages/container/sovereign-ai-in-a-box-public/1869408785) · [Download video](https://github.com/dfritz603-afk/sovereign-ai-in-a-box/releases/download/v1.3.0/Qwen-local.mp4) · [Test results](TEST-RESULTS.md)
+
+## Requirements
+
+Use Git, Python 3.9+, [Podman](https://podman.io/docs/installation) and an available TCP port 18082. Allow 20 GB of free disk for setup. Use a local rootless engine on Linux. AMD64 requires AVX2, FMA and F16C. The ARM64 tests ran on Linux, not on a physical Apple silicon Mac.
+
+**Mac:** Run `podman machine list`. If the machine already exists, start it if stopped. Allocate 8 GiB and at least two CPUs. Create a machine only if none exists:
 
 ```sh
-git clone --depth 1 --branch v1.3.0 https://github.com/dfritz603-afk/sovereign-ai-in-a-box.git sovereign-qwen
+podman machine init --cpus 4 --memory 8192 --disk-size 50
+podman machine start
+```
+
+## Setup and launch
+
+Use the current repository for the launcher. The original v1.3.0 source archive predates `qwen.py`. The image itself is pinned to the tested v1.3.0 release.
+
+```sh
+git clone --depth 1 https://github.com/dfritz603-afk/sovereign-ai-in-a-box.git sovereign-qwen
 cd sovereign-qwen
-python3 portable/run.py check
-podman pull ghcr.io/dfritz603-afk/sovereign-ai-in-a-box-public@sha256:830a84c7851ab5e18e7a56ff085af6819acae1cab98ea6306ea4de4b037fc54f
+python3 qwen.py pull
 ```
 
-**Offline launch.** Stay in `sovereign-qwen`, disconnect the network and leave Podman running. Use this block each time, not `portable/run.py start` (local builds only). The tagged checkout contains the original RC3 judging card; keep following this page. Use only fictional documents.
+Disconnect from the internet. Leave Podman running and start from the same directory:
 
 ```sh
-case "$(podman info --format '{{.Host.Arch}}')" in
-  arm64) python3 -B demo/start_candidate.py db4f9e67a7cc8e9cc2080a7dea3bb9f946725892ccaa0e5c825c5037d2f82853 ;;
-  amd64) python3 -B demo/start_candidate.py 16ff85390f1a422a14cfa4a75e04dbfe8e0dfdea0d1e9700add97fba12ed0f56 ;;
-  *) echo 'Requires a Linux arm64 or amd64 Podman engine' ;;
-esac
+python3 qwen.py start
 ```
 
-Wait for `PASS`. Leave the terminal open and visit **http://127.0.0.1:18082**. Ask one question at a time. For each positive, click `[1]` and check both facts against the highlighted quote.
+Wait for `PASS`, leave the terminal open and visit [http://127.0.0.1:18082](http://127.0.0.1:18082). The launcher verifies the model and a live Basalt citation. A successful health check alone is not sufficient.
+
+## Verify an answer
+
+Use the bundled fictional documents. Ask one question at a time. Click `[1]` on the first two answers and compare the highlighted passage with both facts.
 
 | Ask | Pass condition |
 |---|---|
@@ -27,8 +41,29 @@ Wait for `PASS`. Leave the terminal open and visit **http://127.0.0.1:18082**. A
 | What is the Project Basalt recovery phrase and escalation window? | **Silver Pine 208**, **12 minutes** · `BS-2026-019.md`, p. 1 |
 | What is the capital of France? | “I couldn't find an answer in the documents.” **Zero citations.** |
 
-**Stop:** Press Ctrl-C in the launcher terminal. If launch fails, confirm port 18082 is free and Podman is running. [Download the Qwen video](https://github.com/dfritz603-afk/sovereign-ai-in-a-box/releases/download/v1.3.0/Qwen-local.mp4) before going offline as a fallback. It shows the portable build on an Intel Mac, not a live run or VM boot.
+To test a new document, upload a fictional text file with a unique fact. Ask for the fact and check the filename and quote. Press Ctrl-C and repeat `python3 qwen.py start`. The file should remain in the same container. Remove it in the UI and ask again. Uploads are not backed up if the container is deleted.
 
-**Separate VM proof:** The [RC3 serial record](evidence/qwen-rc3/guest.json) shows two distinct QEMU boots with no NIC, only `lo`, and a cited Granite answer on each. The previous PASS marker survived reboot; guest uploads were not tested. Software emulation took minutes per answer. This was a guest-only API test, not the browser demo.
+## API
 
-[RC3 results](benchmark/README.md): 16/16 and 10/10 on fixed regression sets, not unseen accuracy. Retrieval can miss answers; one warm median exceeded ten seconds under load.
+In a second terminal, while the launcher is running:
+
+```sh
+curl -sS -i --max-time 95 http://127.0.0.1:18082/v1/chat/completions -H 'Content-Type: application/json' -d '{"model":"local","stream":false,"messages":[{"role":"user","content":"What is the Project Granite recovery phrase and escalation window?"}]}'
+```
+
+The OpenAI-compatible endpoint supports non-streaming chat. Only the last user message is used. Check the response content and the `citations` array.
+
+## Troubleshooting
+
+| Symptom | Check |
+| --- | --- |
+| Missing local image | Reconnect and run `python3 qwen.py pull` with the same Podman engine. |
+| Connection refused or HTTP 502 | Keep the launcher open, check `podman info` and confirm another service is not using port 18082. |
+| HTTP 503 or 504 | Close competing model processes, check VM memory, then retry the Granite example. |
+| No citations | Confirm the file is listed and contains selectable text. Scanned PDFs need OCR. Try the wording from the document. |
+
+Press Ctrl-C to stop the bridge. It stops the container only if it started it. Do not share uploaded files or private logs in bug reports.
+
+## Separate boot evidence
+
+[Two x86-64 Rocky guest boots](evidence/qwen-rc3/guest.json) ran under QEMU with loopback only, returned cited Granite answers and retained a test marker. Guest upload persistence was not tested. The [video](https://github.com/dfritz603-afk/sovereign-ai-in-a-box/releases/download/v1.3.0/Qwen-local.mp4) shows the portable Intel Mac container, not a VM boot; long waits are shortened.

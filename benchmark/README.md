@@ -1,6 +1,6 @@
 # Offline hackathon model comparison
 
-**Selection: Qwen3-4B-Instruct-2507 Q4_K_M for RC3.** These measurements and build steps are for x86-64. See [Qwen boot evidence](../evidence/qwen-rc3/guest.json), [earlier Llama boot evidence](../evidence/guest-121.json) or the separate [M-series setup](../portable/README.md).
+**Selection: Qwen3-4B-Instruct-2507 Q4_K_M for RC3.** These measurements and build steps are for x86-64. See [Qwen boot evidence](../evidence/qwen-rc3/guest.json), [earlier Llama boot evidence](../evidence/guest-121.json) or the separate [prebuilt Qwen walkthrough](../JUDGE.md).
 
 | One sequential run | Cited answers | Correct refusals | Total | First chat | Warm median | Warm max | Cgroup peak including cache |
 |---|---:|---:|---:|---:|---:|---:|---:|

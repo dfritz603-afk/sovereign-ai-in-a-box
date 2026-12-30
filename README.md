@@ -1,65 +1,43 @@
 # Sovereign AI in a Box
 
-**[Download the 60-second Qwen demo (MP4)](https://raw.githubusercontent.com/dfritz603-afk/sovereign-ai-in-a-box/main/recording/Qwen-local.mp4)** · [Offline Rocky boot evidence](evidence/qwen-rc3/guest.json)
+Ask a question about a local document and open the exact passage behind the answer. If the evidence is missing, the app says so. After setup, the model, retrieval service and documents stay on your machine.
 
-The video shows the portable container on an Intel Mac: local verification, a cited answer, the highlighted original document and a question the documents cannot answer. Long waits are shortened. The separate VM boot is not shown.
+**[Qwen v1.3.0 container](https://github.com/users/dfritz603-afk/packages/container/sovereign-ai-in-a-box-public/1869408785)** · [60-second demo](https://github.com/dfritz603-afk/sovereign-ai-in-a-box/releases/download/v1.3.0/Qwen-local.mp4) · [Release notes](https://github.com/dfritz603-afk/sovereign-ai-in-a-box/releases/tag/v1.3.0) · [Judge guide](JUDGE.md)
 
-## [Start here: Qwen v1.3.0 for Mac and Linux](JUDGE.md)
+## Run offline
 
-The public container includes Qwen3-4B-Instruct-2507 and BGE. Podman automatically selects Linux ARM64 or AMD64. No compilation or registry login required. Physical Apple silicon remains untested. [Release](https://github.com/dfritz603-afk/sovereign-ai-in-a-box/releases/tag/v1.3.0) · [Optional local build](portable/README.md) · [Benchmark](benchmark/README.md). The standalone Rocky VM disk is not distributed.
-
-## Public fallback · v1.2.1
-
-Rocky Linux 9 · Built with Llama 3.2 and BGE Small · Linux x86-64
-
-Ask a question about a local document, check the highlighted quote, then ask for something the document doesn't say. The local model selects passages, not free-form answers. It does not browse the internet or act as a general chatbot.
-
-## x86-64 only — prebuilt Llama browser and API
-
-Use an x86-64 machine with Podman running (8 GiB available to the Podman VM recommended), Python 3.10+ and a free port 18082. Allow 5 GiB for this container. ARM emulation is not validated. Use only fictional documents. The prepared-Mac scripts in `demo/mac` target an older private setup; **do not use those scripts for this release**.
-
-**Upgrading?** Stop your old bridge first with Ctrl-C. If you started `judge-demo` for v1.2.0, stop it with `podman stop judge-demo`. A pull does not upgrade an existing container. The new launcher uses `sovereign-121` and leaves old containers and their uploads untouched. Re-upload any demo files you need.
-
-While online, get the current repo and image. If you already have a clean clone on main, use `git pull --ff-only` there instead of cloning again.
+Use Git, Python 3.9+ and a running local [Podman](https://podman.io/docs/installation) engine. On a Mac, [prepare the Podman VM](JUDGE.md#requirements) first. The download includes Qwen3-4B-Instruct-2507 and BGE Small. No compiler, registry account or API key is required.
 
 ```sh
-git clone https://github.com/dfritz603-afk/sovereign-ai-in-a-box.git
-cd sovereign-ai-in-a-box
-podman pull ghcr.io/dfritz603-afk/sovereign-ai-in-a-box-public@sha256:57b5821e29bc43772425f8bdff95c1951b347ed43747e0f75f532a309aed9891
+git clone --depth 1 https://github.com/dfritz603-afk/sovereign-ai-in-a-box.git sovereign-qwen
+cd sovereign-qwen
+python3 qwen.py pull
 ```
 
-Disconnect. From the repository root:
+Disconnect from the internet. Leave Podman running and start from the same directory:
 
 ```sh
-python3 demo/start.py
+python3 qwen.py start
 ```
 
-The launcher checks the exact v1.2.1 image ID, starts or resumes a network-disabled container without pulling and tests a real **Basalt answer and citation** through the bridge. Wait for `PASS`, then open **http://127.0.0.1:18082** on that same machine. Keep the terminal open. Ctrl-C closes the bridge and stops the container if the launcher started it. Re-run to resume. Uploaded files remain in that container, not in Git or the image.
+Wait for `PASS` and open [127.0.0.1:18082](http://127.0.0.1:18082). Select the Granite example and click `[1]` to compare the answer with the highlighted source. Press Ctrl-C in the terminal to stop. Run `python3 qwen.py start` again to resume with the same uploads.
 
-1. Click the Granite sample. Expect **Copper Falcon 731** and **47 minutes**. Select the citation and inspect the [original](demo/documents/GR-2026-042.md).
-2. Ask “What is the Project Basalt recovery phrase and escalation window?” Expect **Silver Pine 208** and **12 minutes** from [Basalt](demo/documents/BS-2026-019.md).
-3. Ask “What is the capital of France?” Expect no citations and an explicit abstention. The demo only answers from your library.
+## What runs where
 
-### No answer? Separate a startup failure from a search miss
+| Component | Role |
+| --- | --- |
+| [Host launcher](qwen.py) | Picks the verified image for the Podman engine and checks a real cited answer before reporting readiness. |
+| [Rocky Linux 9 container](https://github.com/dfritz603-afk/sovereign-ai-in-a-box/tree/849a5a90f09e77a78cc966039281be2d77ec4957/release/1.3.0) | Runs local CPU inference with no external network interface. The host bridge listens on loopback only. |
+| [Document service](app/sovereign) | Retrieves passages, asks Qwen to select supporting evidence and returns verbatim quotes through the browser or [chat API](JUDGE.md#api). |
 
-In another terminal, while the launcher is open:
+The [public image](https://github.com/users/dfritz603-afk/packages/container/sovereign-ai-in-a-box-public/1869408785) is `ghcr.io/dfritz603-afk/sovereign-ai-in-a-box-public:v1.3.0`. The launcher pins its immutable digest. Pulling the image alone does not start the browser bridge.
 
-```sh
-podman inspect sovereign-121 --format '{{.Image}} {{.State.Status}} {{.HostConfig.NetworkMode}}'
-curl -fsS http://127.0.0.1:18082/health
-curl -sS -i --max-time 95 http://127.0.0.1:18082/v1/chat/completions -H 'Content-Type: application/json' -d '{"model":"local","stream":false,"messages":[{"role":"user","content":"What is the Project Granite recovery phrase and escalation window?"}]}'
-```
+**Tested:** Linux ARM64 and AMD64 on [clean runners](https://github.com/dfritz603-afk/sovereign-ai-in-a-box/actions/runs/52634800023). Apple silicon uses Linux ARM64 inside Podman; physical M-series Macs have not been tested. Intel and AMD hosts need AVX2, FMA and F16C.
 
-- Expect `cb11775c68d973ca8e80c73f2bab3dcd837b3c92e3230dbfc979a90264951b71 running none`. The bridge uses `podman exec`; no host port is published by the container. A healthy HTTP service alone does not prove inference works.
-- **Connection refused / 502:** check Podman, foreground launcher and port. **503 / 504:** check `podman logs --tail 30 sovereign-121`, close other models and retry. Do not post private logs or documents. Share the OS, CPU architecture, version, sample question and HTTP status.
-- **HTTP 200 with no citations:** check the file is in this container and contains the answer as searchable text. Scanned PDFs need OCR first. Try one fact per question and use wording from the file. For example, “What is the escalation window for Project Granite?” worked where “How long do I have to escalate Project Granite?” did not. Use the document list in the interface, not chat, to see which files are loaded. Retrieval can miss evidence. The API supports non-streaming chat and uses the final user message, not conversation history.
+**Scope:** This is an evaluation build. Use fictional documents. Retrieval can miss relevant text. The [offline Rocky guest](appliance/README.md) is a separate x86-64 boot test, not the container demo. [Two recorded boots](evidence/qwen-rc3/guest.json) are available; the disk is not distributed.
 
-## Offline OS boot — separate from the browser demo
+## Development and evidence
 
-[Rocky VM instructions](appliance/README.md) · [Build the disk](appliance/BUILD.md). The VM uses a serial console with a guest-only loopback API. It is **not** the browser launcher. Do not assume OS boot means the model is ready. Guest acceptance is tracked separately in [test results](TEST-RESULTS.md).
-
-## Evidence and source
-
-[Measured results](TEST-RESULTS.md) · [Browser recording (v1.2.0)](recording/Sovereign-AI.mp4) · [Application source and rebuild](app/README.md) · [Component licenses](LICENSING.md)
-
-`scout_runtime` comes from Dan Fritz’s separately developed Forge project. The generator is not needed to run the demo. The application rebuild inherits libraries, model weights and the parent runtime from a pinned image. This is not a from-scratch OS or model build. See the [runtime MIT notice](release/1.2.0/Forge-Runtime-LICENSE), [inventory](release/1.2.0/inventory.txt), [model notes](release/1.2.0/models.md) and `/app/licenses/` inside the image. Local evaluation only; not a security certification.
+- [Build locally](portable/README.md) or [run the tests](CONTRIBUTING.md).
+- [Validation results](TEST-RESULTS.md) · [Model comparison](benchmark/README.md) · [Licenses and source RPMs](LICENSING.md)
+- [Previous release: Llama v1.2.1](https://github.com/dfritz603-afk/sovereign-ai-in-a-box/blob/v1.2.1/README.md) — x86-64 only. Its launcher and image are not part of the Qwen setup.

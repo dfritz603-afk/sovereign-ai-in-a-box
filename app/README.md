@@ -1,4 +1,6 @@
-# Rebuild the Sovereign application
+# Application source and historical rebuilds
+
+For the current Qwen release, [run the public image](../JUDGE.md) or [compile locally](../portable/README.md). The following procedure reproduces the earlier Llama baseline. It is not required to run Qwen.
 
 **Revision note:** The export described below is at `c675af6`. The v1.2.1 release changes `retrieval.py`, `index.html`, `verification.py` and `server.py` to fix missed citations and incomplete answers. Compare the baseline with `git diff c675af6 -- app/sovereign`. The public-image baseline check is expected to report those four differences on the candidate, not on the original export.
 
