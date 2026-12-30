@@ -105,6 +105,9 @@ def grade(case, answer, citations):
     if name == PDF:
         raw_page = '\n'.join(line for paragraph in raw_page.splitlines()
                              for line in wrap(paragraph, 78, break_on_hyphens=False)) + '\n'
+    summary = case[0].casefold().startswith('summarize ')
+    if summary and len(citations) > 3:
+        return ['too many summary passages']
     errors, quotes, missing = [], [], set(facts)
     for i, cite in enumerate(citations, 1):
         if not isinstance(cite, dict) or not isinstance(cite.get('quote'), str):
@@ -120,12 +123,13 @@ def grade(case, answer, citations):
         supported = {f for f in facts if re.search(r'(?<!\w)' + re.escape(f) + r'(?!\w)', quote)}
         if not supported or quote in quotes:
             errors.append(f'citation {i}: irrelevant or duplicate')
+        if summary and (len(supported) != 1 or not supported.intersection(missing)):
+            errors.append(f'citation {i}: expected a separate, new summary fact')
         missing -= supported
         quotes.append(quote)
     if missing:
         errors.append('missing cited facts: ' + '; '.join(sorted(missing)))
     # A summary combines complementary evidence. Only competing answers get a warning.
-    summary = case[0].casefold().startswith('summarize ')
     if summary and len(set(quotes)) < len(facts):
         errors.append('summary needs separate evidence for each fact')
     prefix = 'Multiple answers found; they may conflict: ' if len(quotes) > 1 and not summary else ''

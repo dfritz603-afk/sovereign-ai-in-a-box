@@ -31,7 +31,8 @@ def check(origin):
                 button.click()
                 expect(button).to_have_attribute('aria-pressed', 'true')
                 expect(page.locator('#links [aria-pressed=true]')).to_have_count(1)
-                expect(page.locator('#passage mark')).to_have_text(ref['quote'])
+                if page.locator('#passage mark').text_content() != ref['quote']:
+                    raise AssertionError('Highlighted source differs from the raw quotation')
             print('PASS: named summary and', len(citations), 'separate source highlights')
         finally:
             browser.close()

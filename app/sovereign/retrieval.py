@@ -207,7 +207,11 @@ def _definitions(text, pattern):
         cue = _DEFINITION.match(predicate)
         if cue and predicate[cue.end():].strip('.!? '):
             detail = predicate[cue.end():]
-            explains = bool(re.search(r'\b(?:for|that|which|used|with|of|to)\b', detail, re.I))
+            # A preposition alone is not a purpose. Keep descriptive noun phrases
+            # competitive with purpose clauses, even without a linking word.
+            head, link, tail = (re.split(r'\b(for|that|which|used|with|of|to)\b', detail,
+                                         maxsplit=1, flags=re.I) + ['', ''])[:3]
+            explains = len(head.split()) >= 2 or (bool(link) and len(tail.split()) >= 2)
             yield left, right, (4, bool(match['alias']), bool(cue['explicit']),
                                 explains, not match['heading'], left - right)
 

@@ -29,6 +29,17 @@ class EvidenceBoundaries(unittest.TestCase):
         self.assertEqual(answer(model, self.root, 'Summarize Arc Box', retrieve)[1], [])
         model.complete.assert_not_called()
 
+    def test_noun_phrase_survives_vague_purpose_clause(self):
+        fact = 'Arc Box is a digital rain gauge.'
+        self.file.write_text('Arc Box is a breakthrough for everyone. ' + fact)
+        self.assertEqual(retrieve(self.root, 'What is Arc Box?')[0]['quote'], fact)
+
+    def test_demonstrative_can_introduce_another_subject(self):
+        self.file.write_text('# Arc Box\nThis Red Case operates on batteries.')
+        model = Mock()
+        self.assertEqual(answer(model, self.root, 'Summarize Arc Box', retrieve)[1], [])
+        model.complete.assert_not_called()
+
     def test_readiness_uses_expected_file_even_with_duplicate(self):
         for name in (BUNDLED[0], 'a.md', 'b.md', 'c.md'):
             (self.root / name).write_text('Moss Bell is a marker for field trials.')

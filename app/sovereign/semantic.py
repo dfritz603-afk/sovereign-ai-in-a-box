@@ -99,7 +99,8 @@ def overview_candidates(root, subject):
                 direct = bool(pattern.search(quote))
                 # A heading alone does not license statements about a different
                 # entity. Accept an implicit subject only with a clear back-reference.
-                continuation = under_heading and re.match(r'^(?:It|They|Its|Their|This)\b', quote)
+                continuation = under_heading and re.match(
+                    r'^(?:It|They|Its|Their|This(?=\s+(?:is|was|has|can|will|does)\b))\b', quote)
                 if not (named or direct or continuation):
                     under_heading = False
                     continue
