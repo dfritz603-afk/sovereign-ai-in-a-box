@@ -10,11 +10,11 @@ from portable.run import preflight
 
 IMAGE = (
     "ghcr.io/dfritz603-afk/sovereign-ai-in-a-box-public"
-    "@sha256:830a84c7851ab5e18e7a56ff085af6819acae1cab98ea6306ea4de4b037fc54f"
+    "@sha256:1a559d0ca55bba9de2b4e00bf8c1ab50cc763de1c0e51091b4cffa9286dc5a73"
 )
 IMAGE_IDS = {
-    "amd64": "16ff85390f1a422a14cfa4a75e04dbfe8e0dfdea0d1e9700add97fba12ed0f56",
-    "arm64": "db4f9e67a7cc8e9cc2080a7dea3bb9f946725892ccaa0e5c825c5037d2f82853",
+    "amd64": "bd3c9a7740e6138ecd93ec0fc710a2b38152fa53c26a89b03653307231b1a3b7",
+    "arm64": "6c4c7390e5a7367e1d49c57392995c11ad3df660659b89f6652057e3255b3602",
 }
 LAUNCHER = Path(__file__).resolve().parent / "demo" / "start_candidate.py"
 
@@ -36,7 +36,7 @@ def run(action: str) -> None:
     if actual.strip().removeprefix("sha256:") != f"{image_id} {arch}":
         raise RuntimeError("Unexpected image ID or platform. Refusing to start.")
     if action == "pull":
-        print("Qwen v1.3.0 is available locally. To launch offline: python3 qwen.py start")
+        print("Qwen v1.3.1 is available locally. To launch offline: python3 qwen.py start")
         return
 
     # Replace this process so Ctrl-C reaches the existing shutdown handler.

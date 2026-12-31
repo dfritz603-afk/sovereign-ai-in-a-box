@@ -1,7 +1,7 @@
-name: Anonymous Qwen v1.3.0 pull and playback
+name: Anonymous Qwen v1.3.1 pull and playback
 on:
   push:
-    branches: [dev/qwen-docs, main]
+    branches: [dev/evidence-quality, main]
     paths: ['.github/workflows/qwen-pull.yml', 'qwen.py', 'test_qwen.py', 'demo/*.py', 'benchmark/rehearse.py']
   workflow_dispatch:
 permissions:
@@ -14,10 +14,10 @@ jobs:
         include:
           - runner: ubuntu-24.04-arm
             arch: arm64
-            image: db4f9e67a7cc8e9cc2080a7dea3bb9f946725892ccaa0e5c825c5037d2f82853
+            image: 6c4c7390e5a7367e1d49c57392995c11ad3df660659b89f6652057e3255b3602
           - runner: ubuntu-24.04
             arch: amd64
-            image: 16ff85390f1a422a14cfa4a75e04dbfe8e0dfdea0d1e9700add97fba12ed0f56
+            image: bd3c9a7740e6138ecd93ec0fc710a2b38152fa53c26a89b03653307231b1a3b7
     runs-on: ${{ matrix.runner }}
     timeout-minutes: 25
     steps:
@@ -27,18 +27,24 @@ jobs:
       - name: Pull without registry credentials and verify image ID
         run: |
           if ! command -v podman; then sudo apt-get update && sudo apt-get install -y podman; fi
+          uname -m
+          test "$(uname -m)" = "$(if [ '${{ matrix.arch }}' = arm64 ]; then echo aarch64; else echo x86_64; fi)"
           python3 -B -m unittest test_qwen
+          python3 -B -m unittest discover -s app
+          python3 -B -m unittest discover -s benchmark
           printf '%s\n' '{"auths":{}}' > "$RUNNER_TEMP/anonymous.json"
           REGISTRY_AUTH_FILE="$RUNNER_TEMP/anonymous.json" python3 -B qwen.py pull
           ref='${{ matrix.image }}'
           test "$(podman image inspect "$ref" --format '{{.Architecture}}')" = '${{ matrix.arch }}'
           test "$(podman image inspect "$ref" --format '{{.Id}}')" = '${{ matrix.image }}'
       - name: Test real answers, refusals, uploads and restart
-        run: python3 -B demo/tests/measure.py '${{ matrix.image }}'
+        run: |
+          python3 -B demo/tests/measure.py '${{ matrix.image }}'
+          python3 -B benchmark/accept_candidate.py '${{ matrix.image }}' "$RUNNER_TEMP/regression"
       - name: Check the judge launcher and Chromium twice
         run: |
           python3 -m venv "$RUNNER_TEMP/pw"
           source "$RUNNER_TEMP/pw/bin/activate"
           python -m pip install playwright
           python -m playwright install --with-deps chromium
-          python -B benchmark/rehearse.py '${{ matrix.image }}' --release
+          python -B benchmark/rehearse.py '${{ matrix.image }}' --release --check-briefs

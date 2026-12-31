@@ -10,7 +10,7 @@ import time
 ROOT = Path(__file__).resolve().parents[1]
 
 
-def rehearse(image, portable=False, *, release=False):
+def rehearse(image, portable=False, *, release=False, check_briefs=False):
     lines = queue.Queue()
     if release:
         target = ['qwen.py', 'start']
@@ -35,6 +35,9 @@ def rehearse(image, portable=False, *, release=False):
                 if line.startswith('PASS:'):
                     break
             subprocess.run([sys.executable, '-B', 'demo/tests/live_acceptance.py', 'http://127.0.0.1:18082'], cwd=ROOT, check=True, timeout=600)
+            if check_briefs:
+                subprocess.run([sys.executable, '-B', 'benchmark/briefs.py', 'http://127.0.0.1:18082'],
+                               cwd=ROOT, check=True, timeout=900)
         finally:
             if proc.poll() is None:
                 proc.send_signal(signal.SIGINT)
@@ -55,6 +58,9 @@ if __name__ == '__main__':
     mode = parser.add_mutually_exclusive_group()
     mode.add_argument('--portable', action='store_true')
     mode.add_argument('--release', action='store_true')
+    parser.add_argument('--check-briefs', action='store_true',
+                        help='Upload fictional fixtures on the final run. Use only with a fresh test library.')
     args = parser.parse_args()
-    for _ in range(2):
-        rehearse(args.image, portable=args.portable, release=args.release)
+    for launch in range(2):
+        rehearse(args.image, portable=args.portable, release=args.release,
+                 check_briefs=args.check_briefs and launch == 1)
