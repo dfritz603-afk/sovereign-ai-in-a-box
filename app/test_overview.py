@@ -34,6 +34,16 @@ class OverviewTests(unittest.TestCase):
             self.assertIn(f"{hit['quote']} [{i}]", text)
             self.assertEqual((hit['file'], hit['page']), ('ports.md', 1))
 
+    def test_layout_whitespace_only_reflowed_for_model(self):
+        raw = 'North Jetty requires a boarding\npass for departure.'
+        with unittest.mock.patch('sovereign.semantic.overview_candidates', return_value=[
+                dict(file='ports.pdf', page=2, quote=raw, context=raw)]):
+            text, refs = self.ask('Summarize North Jetty', '[1]')
+        prompt = json.loads(self.model.complete.call_args.kwargs['messages'][0]['content'])
+        self.assertEqual(prompt['passages']['1'], ' '.join(raw.split()))
+        self.assertEqual(refs[0]['quote'], raw)
+        self.assertEqual(text, raw + ' [1]')
+
     def test_invalid_evidence(self):
         for result in ('[]', '[1,99]', '[true]', '1', '[1,1]', 'invented', None):
             with self.subTest(result=result):
