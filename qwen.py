@@ -10,11 +10,11 @@ from portable.run import preflight
 
 IMAGE = (
     "ghcr.io/dfritz603-afk/sovereign-ai-in-a-box-public"
-    "@sha256:3aeda28c9585135fdbf39e418287dcb8f581a7904e5ad914b4c42ede5339e0dc"
+    "@sha256:13aafa53a745012a5a89082f5987c7dc75f142303e196a3c88db1e64efb2e8d0"
 )
 IMAGE_IDS = {
-    "amd64": "88ed62700ec5b233c514cde202489f91f3abf0fd21f3adeb0ce0d2f81d8b1a54",
-    "arm64": "af0f59d7c6728e30d37327618ac0f332acc2d2a0f4aa163e74fd692fdb306a72",
+    "amd64": "1aae0baa3257f6cced770630911410eec82ebbbc1d157bae467eab3453a95d7c",
+    "arm64": "d73741be8d0a8589b8a1ebcbb42c109a756635ef6fdaedf50f1ee16ba1b49599",
 }
 LAUNCHER = Path(__file__).resolve().parent / "demo" / "start_candidate.py"
 

@@ -14,10 +14,10 @@ jobs:
         include:
           - runner: ubuntu-24.04-arm
             arch: arm64
-            image: af0f59d7c6728e30d37327618ac0f332acc2d2a0f4aa163e74fd692fdb306a72
+            image: d73741be8d0a8589b8a1ebcbb42c109a756635ef6fdaedf50f1ee16ba1b49599
           - runner: ubuntu-24.04
             arch: amd64
-            image: 88ed62700ec5b233c514cde202489f91f3abf0fd21f3adeb0ce0d2f81d8b1a54
+            image: 1aae0baa3257f6cced770630911410eec82ebbbc1d157bae467eab3453a95d7c
     runs-on: ${{ matrix.runner }}
     timeout-minutes: 25
     steps:
