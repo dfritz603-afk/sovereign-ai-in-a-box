@@ -1,0 +1,92 @@
+%PDF-1.4
+1 0 obj
+<< /Type /Catalog /Pages 2 0 R >>
+endobj
+2 0 obj
+<< /Type /Pages /Kids [4 0 R 6 0 R 8 0 R] /Count 3 >>
+endobj
+3 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>
+endobj
+4 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 3 0 R >> >> /Contents 5 0 R >>
+endobj
+5 0 obj
+<< /Length 394 >>
+stream
+BT /F1 11 Tf 50 735 Td 17 TL
+(Estuary field network - Operations circular 17) Tj T*
+T*
+(Terminology) Tj T*
+T*
+(TIR stands for Telemetry Intake Register. Each station records the batch) Tj T*
+(number and receiving shift before releasing a sample.) Tj T*
+T*
+(A sealed batch is a collection of readings closed to further edits.) Tj T*
+(Corrections require a linked replacement batch.) Tj T*
+T*
+ET
+endstream
+endobj
+6 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 3 0 R >> >> /Contents 7 0 R >>
+endobj
+7 0 obj
+<< /Length 432 >>
+stream
+BT /F1 11 Tf 50 735 Td 17 TL
+(Estuary field network - Gateway controls) Tj T*
+T*
+(Juniper Gateway) Tj T*
+T*
+(Juniper Gateway retains audit logs for 45 days. Juniper Gateway requires TLS) Tj T*
+(1.3 for all sensor uploads. Reject older clients rather than negotiating a) Tj T*
+(downgrade.) Tj T*
+T*
+(Maintenance) Tj T*
+T*
+(Operators must record failed handshakes in the shift diary before restarting a) Tj T*
+(listener.) Tj T*
+T*
+ET
+endstream
+endobj
+8 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 3 0 R >> >> /Contents 9 0 R >>
+endobj
+9 0 obj
+<< /Length 403 >>
+stream
+BT /F1 11 Tf 50 735 Td 17 TL
+(Estuary field network - Legacy installations) Tj T*
+T*
+(Cattail Gateway) Tj T*
+T*
+(Cattail Gateway retains audit logs for 12 days. Cattail Gateway uses a battery) Tj T*
+(reserve of 90 minutes during power failures.) Tj T*
+T*
+(Handover) Tj T*
+T*
+(Inspect the battery cabinet after each outage. File a replacement request if) Tj T*
+(the indicator remains amber.) Tj T*
+T*
+ET
+endstream
+endobj
+xref
+0 10
+0000000000 65535 f 
+0000000009 00000 n 
+0000000058 00000 n 
+0000000127 00000 n 
+0000000197 00000 n 
+0000000323 00000 n 
+0000000767 00000 n 
+0000000893 00000 n 
+0000001375 00000 n 
+0000001501 00000 n 
+trailer
+<< /Size 10 /Root 1 0 R >>
+startxref
+1954
+%%EOF

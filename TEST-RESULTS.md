@@ -1,5 +1,13 @@
 # Verification results
 
+## Public Qwen v1.3.1
+
+[Native Linux ARM64 and AMD64 playback](https://github.com/dfritz603-afk/sovereign-ai-in-a-box/actions/runs/53016337010) used the same index now tagged `v1.3.1` (`sha256:13aafa53a745012a5a89082f5987c7dc75f142303e196a3c88db1e64efb2e8d0`). Each runner pulled anonymously, checked the platform image ID, ran the model without external networking, checked a new upload after restart, and passed 16 original, 10 additional and 12 technical-document cases. Both launches on each runner passed four API and four Chromium checks. These are fixed regression cases, not a general accuracy estimate or a test of macOS on Apple silicon.
+
+[First](https://github.com/dfritz603-afk/sovereign-ai-in-a-box/actions/runs/53012318403) and [second](https://github.com/dfritz603-afk/sovereign-ai-in-a-box/actions/runs/53014325697) candidates each missed one of two facts in the ARM64 summary. The final selector checks additional passages with Qwen when only one is selected. The same two-fact test passed without relaxing the criteria.
+
+The [walkthrough](JUDGE.md) uses a three-page fictional PDF, not a file baked into the image. On an Intel Mac, the local launcher returned no answer before upload, cited page 2 after upload, retained the exact file across restart and refused again after removal. Both summary highlights matched the original extracted text, including whitespace. The [release recipe](app/Release.Containerfile) adds the application to the pinned v1.3.0 runtime; the guest boot results below are from a different build.
+
 ## Public Qwen v1.3.0
 
 [Clean-runner validation](https://github.com/dfritz603-afk/sovereign-ai-in-a-box/actions/runs/52634800023) pulled the public tag without registry credentials on Linux ARM64 and AMD64. Each job checked image identity, tested real answers and abstention, verified an upload across restart and ran the browser/API suite twice. This is **container** evidence, not a Mac hardware or guest-boot test.

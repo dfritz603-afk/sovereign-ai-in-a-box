@@ -1,6 +1,6 @@
-# Offline walkthrough · Qwen v1.3.0
+# Offline walkthrough · Qwen v1.3.1
 
-[Public image](https://github.com/users/dfritz603-afk/packages/container/sovereign-ai-in-a-box-public/1869408785) · [Download video](https://github.com/dfritz603-afk/sovereign-ai-in-a-box/releases/download/v1.3.0/Qwen-local.mp4) · [Test results](TEST-RESULTS.md)
+[Public image](https://github.com/users/dfritz603-afk/packages/container/sovereign-ai-in-a-box-public/1881034529) · [67-second walkthrough](https://github.com/dfritz603-afk/sovereign-ai-in-a-box/releases/download/v1.3.1/Offline-Qwen-1.3.1.mp4) · [Test results](TEST-RESULTS.md)
 
 ## Requirements
 
@@ -15,7 +15,7 @@ podman machine start
 
 ## Setup and launch
 
-Use the current repository for the launcher. The original v1.3.0 source archive predates `qwen.py`. The image itself is pinned to the tested v1.3.0 release.
+Use the current repository, not the v1.3.0 source archive. The launcher pulls a pinned Podman image. Use fictional documents only: the localhost demo has no login.
 
 ```sh
 git clone --depth 1 https://github.com/dfritz603-afk/sovereign-ai-in-a-box.git sovereign-qwen
@@ -31,28 +31,35 @@ python3 qwen.py start
 
 Wait for `PASS`, leave the terminal open and visit [http://127.0.0.1:18082](http://127.0.0.1:18082). The launcher verifies the model and a live Basalt citation. A successful health check alone is not sufficient.
 
-## Follow along with the video
-
-Start with the two sample files. Ask about Granite twice, then switch to Basalt to check that the app cites the right file.
+## Check the bundled documents
 
 | Ask | What to check |
 | --- | --- |
 | What is the Project Granite recovery phrase and escalation window? | Click `[1]`. The [Granite procedure](demo/documents/GR-2026-042.md) should highlight **Copper Falcon 731** and **47 minutes**. |
+| Summarize Project Granite | Check each cited excerpt against the Granite procedure using **Preview original**. |
 | What is Project Granite's budget? | Expect “I couldn't find an answer in the documents.” No dollar amount, no citations. |
 | What is the Project Basalt recovery phrase and escalation window? | The citation should open the [Basalt procedure](demo/documents/BS-2026-019.md) and highlight **Silver Pine 208** and **12 minutes**. |
 
-**Why ask about the budget?** It’s the same project, but the procedure says nothing about spending. That’s why the second response counts as a pass. If the app also misses the recovery phrase, check the library and the [troubleshooting steps](#troubleshooting).
+Under **Verification**, click **Run verification** to check the container OS, network interfaces, GGUF SHA-256, semantic readiness and a live Granite citation. Review each result (`unavailable` is not a pass), then select **Download JSON** to save the report.
 
-## Try your own example
+## Try a PDF that isn't in the image
 
-To test a new document, upload a fictional text file with a unique fact. Ask for the fact and check the filename and quote. Press Ctrl-C and repeat `python3 qwen.py start`. The file should remain in the same container. Remove it in the UI and ask again. Uploads are not backed up if the container is deleted.
+With the network still off, ask `How long does Juniper Gateway keep its audit records?` The two bundled procedures don't say. Now drag [demo/Estuary-operations.pdf](demo/Estuary-operations.pdf) from your checkout into **Document library**. It's a fictional three-page field manual.
+
+1. Repeat the question. The answer should change to **45 days**, with a citation to page 2.
+2. Ask `Summarize Juniper Gateway`. Click both citations to check the retention period and the TLS 1.3 requirement.
+3. Ask `How many minutes of battery reserve does Juniper Gateway have?` Page 3 gives a number for **Cattail**, not Juniper. Expect no answer and no citation.
+
+Press Ctrl-C and repeat `python3 qwen.py start`. The PDF stays in the same container, not across image changes or container deletion. Remove the PDF and repeat the first question. The answer should disappear too.
 
 ## API
 
 In a second terminal, while the launcher is running:
 
 ```sh
-curl -sS -i --max-time 95 http://127.0.0.1:18082/v1/chat/completions -H 'Content-Type: application/json' -d '{"model":"local","stream":false,"messages":[{"role":"user","content":"What is the Project Granite recovery phrase and escalation window?"}]}'
+curl -sS --max-time 95 http://127.0.0.1:18082/v1/chat/completions \
+  -H 'Content-Type: application/json' \
+  -d '{"model":"local","stream":false,"messages":[{"role":"user","content":"What is the Project Granite recovery phrase and escalation window?"}]}'
 ```
 
 The OpenAI-compatible endpoint supports non-streaming chat. Only the last user message is used. Check the response content and the `citations` array.
@@ -70,4 +77,4 @@ Press Ctrl-C to stop the bridge. It stops the container only if it started it. D
 
 ## Separate boot evidence
 
-[Two x86-64 Rocky guest boots](evidence/qwen-rc3/guest.json) ran under QEMU with loopback only, returned cited Granite answers and retained a test marker. Guest upload persistence was not tested. The [video](https://github.com/dfritz603-afk/sovereign-ai-in-a-box/releases/download/v1.3.0/Qwen-local.mp4) shows the portable Intel Mac container, not a VM boot; long waits are shortened.
+This walkthrough runs a container. The v1.3.1 video shows this container on an Intel Mac with inference waits shortened. [Two older x86-64 Rocky guest boots](evidence/qwen-rc3/guest.json) under QEMU used loopback only, returned cited Granite answers and retained a test marker. They did not test guest upload persistence or the v1.3.1 container.

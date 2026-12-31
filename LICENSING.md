@@ -1,8 +1,10 @@
 # Licensing and provenance
 
-## Public Qwen v1.3.0 · Linux ARM64 and AMD64
+## Qwen v1.3.1 · Linux ARM64 and AMD64
 
-The [GHCR package](https://github.com/users/dfritz603-afk/packages/container/package/sovereign-ai-in-a-box-public) at `v1.3.0` includes the Qwen GGUF and BGE files in a separately built Rocky runtime. See [component notices](release/1.3.0/NOTICE), `/app/licenses/` in each image for inventories and the installed Python distributions for package notices. [Rocky-9-sources.tar](https://github.com/dfritz603-afk/sovereign-ai-in-a-box/releases/download/v1.3.0/Rocky-9-sources.tar) contains the corresponding Rocky source RPMs for GPL-family and MPL entries (SHA-256 `9497ba9c7fa7157a5ba97d46165a40ccf846ae2bd370ac6c2bfb6bfb57f39649`). The container build recipe is [separate from the application tag](https://github.com/dfritz603-afk/sovereign-ai-in-a-box/tree/849a5a90f09e77a78cc966039281be2d77ec4957/release/1.3.0). No VM disk is distributed.
+Only the application layer changes. The [GHCR package](https://github.com/users/dfritz603-afk/packages/container/package/sovereign-ai-in-a-box-public) uses the same v1.3.0 Rocky base image, Qwen GGUF, BGE files and dependencies. Follow the [judge guide](JUDGE.md) for setup.
+
+See [component notices](release/1.3.0/NOTICE), `/app/licenses/` in each image for inventories and the installed Python distributions for package notices. [v1.3.0 Rocky-9-sources.tar](https://github.com/dfritz603-afk/sovereign-ai-in-a-box/releases/download/v1.3.0/Rocky-9-sources.tar) contains the corresponding Rocky source RPMs for GPL-family and MPL entries (SHA-256 `9497ba9c7fa7157a5ba97d46165a40ccf846ae2bd370ac6c2bfb6bfb57f39649`). The v1.3.0 container build recipe is [separate from the application tag](https://github.com/dfritz603-afk/sovereign-ai-in-a-box/tree/849a5a90f09e77a78cc966039281be2d77ec4957/release/1.3.0). No VM disk is distributed.
 
 ## Earlier Qwen RC3 · local evaluation only, not the GHCR build
 

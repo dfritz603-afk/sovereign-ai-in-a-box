@@ -1,4 +1,8 @@
-# What to watch for in the demo
+# Offline Qwen v1.3.1
+
+[Watch the 67-second demo](https://github.com/dfritz603-afk/sovereign-ai-in-a-box/releases/download/v1.3.1/Offline-Qwen-1.3.1.mp4). The app refuses a question, answers it from the [fictional PDF](../demo/Estuary-operations.pdf), then refuses it again after the file is removed. The two highlighted passages in the summary are on page 2. The recording shows the Intel Mac container with shortened waits, not a guest boot. [Repeat the walkthrough](../JUDGE.md).
+
+## Earlier Granite demo (v1.3.0)
 
 The last question is deliberate. First, the app shows where the [Granite procedure](../demo/documents/GR-2026-042.md) says **47 minutes**. Then we ask what the project costs. The same file says nothing about a budget, so the app gives no figure and cites no source. [Try both questions yourself](../JUDGE.md#follow-along-with-the-video).
 
