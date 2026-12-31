@@ -44,6 +44,16 @@ class OverviewTests(unittest.TestCase):
         self.assertEqual(refs[0]['quote'], raw)
         self.assertEqual(text, raw + ' [1]')
 
+    def test_only_model_approved_complementary_facts_are_added(self):
+        for decision, count in [('1', 2), ('0', 1), ('maybe', 1)]:
+            with self.subTest(decision=decision):
+                self.model.complete.side_effect = ['[2]', decision]
+                _, hits = self.ask('Summarize North Jetty', '[2]')
+                self.assertEqual(len(hits), count)
+                self.assertIn('Sunday', hits[0]['quote'])
+                first, second = self.model.complete.call_args_list[-2:]
+                self.assertLessEqual(second.kwargs['timeout_seconds'], first.kwargs['timeout_seconds'])
+
     def test_invalid_evidence(self):
         for result in ('[]', '[1,99]', '[true]', '1', '[1,1]', 'invented', None):
             with self.subTest(result=result):
